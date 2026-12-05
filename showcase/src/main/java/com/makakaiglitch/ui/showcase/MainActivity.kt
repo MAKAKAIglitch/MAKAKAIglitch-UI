@@ -89,6 +89,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.makakaiglitch.ui.components.rememberMakakaiHapticFeedback
 import com.makakaiglitch.ui.components.MakakaiButton
 import com.makakaiglitch.ui.components.MakakaiCollapsibleTopBar
+import com.makakaiglitch.ui.components.MakakaiExpandableCard
 import com.makakaiglitch.ui.components.MakakaiCard
 import com.makakaiglitch.ui.components.MakakaiSectionTitle
 import com.makakaiglitch.ui.components.MakakaiSliderRow
@@ -784,6 +785,19 @@ private fun MotionPage(enabled: Boolean) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+        }
+        item {
+            MakakaiExpandableCard(
+                title = "Expandable card",
+                subtitle = "Плавное раскрытие содержимого",
+                expanded = expanded,
+                onExpandedChange = { expanded = it }
+            ) {
+                Text(
+                    "Контент раскрывается через spring-анимацию и остаётся управляемым состоянием экрана.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
         item {
