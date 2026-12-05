@@ -5,8 +5,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -138,6 +147,26 @@ private fun ShowcaseApp() {
         ) { innerPadding ->
             AnimatedContent(
                 targetState = selectedPage,
+                transitionSpec = {
+                    if (!motionEnabled) {
+                        EnterTransition.None togetherWith ExitTransition.None
+                    } else {
+                        val direction = if (targetState > initialState) 1 else -1
+                        (
+                            fadeIn(animationSpec = spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)) +
+                                slideInHorizontally(
+                                    initialOffsetX = { direction * it / 14 },
+                                    animationSpec = spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)
+                                )
+                            ) togetherWith (
+                            fadeOut(animationSpec = tween(110)) +
+                                slideOutHorizontally(
+                                    targetOffsetX = { -direction * it / 20 },
+                                    animationSpec = tween(170)
+                                )
+                            )
+                    }
+                },
                 label = "showcase-page",
                 modifier = Modifier.fillMaxSize().padding(innerPadding)
             ) { page ->
