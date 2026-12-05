@@ -299,43 +299,50 @@ private fun HomePage(onOpenPage: (Int) -> Unit) {
                 )
             }
         }
-        if (filteredCategories.isNotEmpty()) {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    filteredCategories.chunked(2).forEach { pair ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            pair.forEach { (title, subtitle, icon) ->
-                                MakakaiSettingsCategoryTile(
-                                    title = title,
-                                    subtitle = subtitle,
-                                    icon = icon,
-                                    modifier = Modifier.weight(1f),
-                                    onClick = {
-                                        val destination = when (title) {
-                                            "Компоненты" -> 1
-                                            "Темы" -> 3
-                                            "Иконки" -> 2
-                                            else -> 4
+        item {
+            AnimatedContent(
+                targetState = filteredCategories,
+                transitionSpec = {
+                    fadeIn(animationSpec = spring(dampingRatio = 0.82f)) togetherWith
+                        fadeOut(animationSpec = tween(110))
+                },
+                label = "home-search-results"
+            ) { results ->
+                if (results.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        results.chunked(2).forEach { pair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                pair.forEach { (title, subtitle, icon) ->
+                                    MakakaiSettingsCategoryTile(
+                                        title = title,
+                                        subtitle = subtitle,
+                                        icon = icon,
+                                        modifier = Modifier.weight(1f),
+                                        onClick = {
+                                            val destination = when (title) {
+                                                "Компоненты" -> 1
+                                                "Темы" -> 3
+                                                "Иконки" -> 2
+                                                else -> 4
+                                            }
+                                            onOpenPage(destination)
                                         }
-                                        onOpenPage(destination)
-                                    }
-                                )
+                                    )
+                                }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
                             }
-                            if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
+                } else {
+                    Text(
+                        "Ничего не найдено",
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
-            }
-        } else {
-            item {
-                Text(
-                    "Ничего не найдено",
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
         if (query.isBlank()) {
