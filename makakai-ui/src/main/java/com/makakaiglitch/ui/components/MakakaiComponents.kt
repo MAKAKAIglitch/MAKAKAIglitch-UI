@@ -3,6 +3,8 @@ package com.makakaiglitch.ui.components
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.makakaiglitch.ui.motion.MakakaiMotion
 
 @Composable
 fun MakakaiButton(
@@ -48,7 +51,7 @@ fun MakakaiCard(
     content: @Composable () -> Unit
 ) {
     Card(
-        modifier = modifier.animateContentSize(spring(dampingRatio = 0.86f, stiffness = 420f)),
+        modifier = modifier.animateContentSize(MakakaiMotion.spatial()),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f)
@@ -66,7 +69,7 @@ fun MakakaiSectionTitle(
     modifier: Modifier = Modifier,
     subtitle: String? = null
 ) {
-    Column(modifier = modifier.animateContentSize(spring(dampingRatio = 0.86f, stiffness = 420f)).padding(bottom = 8.dp)) {
+    Column(modifier = modifier.animateContentSize(MakakaiMotion.spatial()).padding(bottom = 8.dp)) {
         Text(title, style = MaterialTheme.typography.titleLarge)
         if (subtitle != null) {
             Text(
@@ -119,7 +122,9 @@ fun MakakaiSliderRow(
         animationSpec = spring(dampingRatio = 1f, stiffness = 900f),
         label = "makakai-slider-value"
     )
-    Column(modifier = modifier.fillMaxWidth().animateContentSize(spring(dampingRatio = 0.86f, stiffness = 420f))) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isDragging by interactionSource.collectIsDraggedAsState()
+    Column(modifier = modifier.fillMaxWidth().animateContentSize(MakakaiMotion.spatial())) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -132,9 +137,10 @@ fun MakakaiSliderRow(
             )
         }
         Slider(
-            value = animatedValue,
+            value = if (isDragging) value else animatedValue,
             onValueChange = onValueChange,
-            valueRange = valueRange
+            valueRange = valueRange,
+            interactionSource = interactionSource
         )
     }
 }
