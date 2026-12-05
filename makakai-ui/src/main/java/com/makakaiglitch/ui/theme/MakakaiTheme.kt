@@ -7,6 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 
@@ -46,29 +47,37 @@ private val MakakaiDarkColors = darkColorScheme(
     outline = Color(0xFF8E909A)
 )
 
-private val MakakaiShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(30.dp)
-)
-
 /**
  * Entry point for the Makakai Material design system.
  *
- * The branded palette is deterministic. System dynamic colors may be offered
- * later as an explicit opt-in rather than silently changing the brand.
+ * The optional primary override and shape radius are intended for live
+ * previews and app-level branding. Pass stable values from your app settings.
  */
 @Composable
 fun MakakaiTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    primaryColor: Color? = null,
+    cornerRadius: Dp = 18.dp,
     content: @Composable () -> Unit
 ) {
+    val baseColors = if (darkTheme) MakakaiDarkColors else MakakaiLightColors
+    val colors = if (primaryColor != null) {
+        baseColors.copy(primary = primaryColor)
+    } else {
+        baseColors
+    }
+    val shapes = Shapes(
+        extraSmall = RoundedCornerShape((cornerRadius * 0.45f).coerceAtLeast(2.dp)),
+        small = RoundedCornerShape((cornerRadius * 0.65f).coerceAtLeast(4.dp)),
+        medium = RoundedCornerShape(cornerRadius),
+        large = RoundedCornerShape((cornerRadius * 1.3f).coerceAtLeast(8.dp)),
+        extraLarge = RoundedCornerShape((cornerRadius * 1.65f).coerceAtLeast(12.dp))
+    )
+
     MaterialTheme(
-        colorScheme = if (darkTheme) MakakaiDarkColors else MakakaiLightColors,
+        colorScheme = colors,
         typography = MaterialTheme.typography,
-        shapes = MakakaiShapes,
+        shapes = shapes,
         content = content
     )
 }
