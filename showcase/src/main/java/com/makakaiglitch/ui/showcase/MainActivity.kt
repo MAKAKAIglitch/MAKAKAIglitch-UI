@@ -142,7 +142,7 @@ private fun ShowcaseApp() {
                 modifier = Modifier.fillMaxSize().padding(innerPadding)
             ) { page ->
                 when (page) {
-                    0 -> HomePage(onOpenComponents = { selectedPage = 1 })
+                    0 -> HomePage(onOpenPage = { selectedPage = it })
                     1 -> ComponentsPage()
                     2 -> IconsPage()
                     3 -> ThemesPage(
@@ -184,7 +184,7 @@ private val accentColors = listOf(
 )
 
 @Composable
-private fun HomePage(onOpenComponents: () -> Unit) {
+private fun HomePage(onOpenPage: (Int) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var tapCount by rememberSaveable { mutableIntStateOf(0) }
 
@@ -258,7 +258,7 @@ private fun HomePage(onOpenComponents: () -> Unit) {
                         )
                         MakakaiButton(
                             text = "Открыть компоненты",
-                            onClick = onOpenComponents
+                            onClick = { onOpenPage(1) }
                         )
                     }
                 }
@@ -285,9 +285,13 @@ private fun HomePage(onOpenComponents: () -> Unit) {
                                     icon = icon,
                                     modifier = Modifier.weight(1f),
                                     onClick = {
-                                        when (title) {
-                                            "Компоненты" -> onOpenComponents()
+                                        val destination = when (title) {
+                                            "Компоненты" -> 1
+                                            "Темы" -> 3
+                                            "Иконки" -> 2
+                                            else -> 4
                                         }
+                                        onOpenPage(destination)
                                     }
                                 )
                             }
@@ -323,7 +327,7 @@ private fun HomePage(onOpenComponents: () -> Unit) {
                         title = "Motion playground",
                         description = "Пружины, масштабирование и появление контента",
                         icon = Icons.Filled.AutoAwesome,
-                        onClick = { }
+                        onClick = { onOpenPage(4) }
                     )
                     androidx.compose.material3.HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -333,7 +337,7 @@ private fun HomePage(onOpenComponents: () -> Unit) {
                         title = "Theme editor",
                         description = "Палитра, форма и поведение интерфейса",
                         icon = Icons.Filled.Palette,
-                        onClick = { }
+                        onClick = { onOpenPage(3) }
                     )
                 }
             }
