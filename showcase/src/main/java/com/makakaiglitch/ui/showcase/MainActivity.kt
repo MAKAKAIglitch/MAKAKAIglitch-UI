@@ -64,7 +64,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -86,6 +85,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import com.makakaiglitch.ui.components.rememberMakakaiHapticFeedback
 import com.makakaiglitch.ui.components.MakakaiButton
 import com.makakaiglitch.ui.components.MakakaiCollapsibleTopBar
@@ -151,7 +154,16 @@ private fun ShowcaseApp() {
     var cornerRadius by rememberSaveable { mutableFloatStateOf(preferences.getFloat("corner_radius", 18f).coerceIn(4f, 32f)) }
     var motionEnabled by rememberSaveable { mutableStateOf(preferences.getBoolean("motion_enabled", true)) }
     var dynamicColor by rememberSaveable { mutableStateOf(preferences.getBoolean("dynamic_color", true)) }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val collapseRangePx = with(LocalDensity.current) { 48.dp.toPx() }
+    var collapseOffset by remember { mutableFloatStateOf(0f) }
+    val collapseConnection = remember(collapseRangePx) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                collapseOffset = (collapseOffset - available.y).coerceIn(0f, collapseRangePx)
+                return Offset.Zero
+            }
+        }
+    }
 
     MakakaiTheme(
         darkTheme = darkTheme,
@@ -160,12 +172,12 @@ private fun ShowcaseApp() {
         dynamicColor = dynamicColor
     ) {
         Scaffold(
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+            modifier = Modifier.nestedScroll(collapseConnection),
             topBar = {
                 MakakaiCollapsibleTopBar(
                     title = destinations[selectedPage].title,
                     subtitle = "MAKAKAIglitch UI",
-                    collapseFraction = scrollBehavior.state.collapsedFraction,
+                    collapseFraction = if (collapseRangePx == 0f) 0f else collapseOffset / collapseRangePx,
                     expandedHeight = 112.dp,
                     collapsedHeight = 64.dp
                 )
