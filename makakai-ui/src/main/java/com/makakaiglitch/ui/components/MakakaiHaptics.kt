@@ -10,7 +10,7 @@ import androidx.compose.ui.platform.LocalView
  * No vibrator permission or direct vibrator service is required.
  */
 @Composable
-internal fun rememberMakakaiHapticFeedback(): () -> Unit {
+fun rememberMakakaiHapticFeedback(): () -> Unit {
     val view = LocalView.current
     return remember(view) {
         {
