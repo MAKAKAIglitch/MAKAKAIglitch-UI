@@ -38,6 +38,7 @@ fun MakakaiExpandableCard(
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    animationsEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val haptic = rememberMakakaiHapticFeedback()
@@ -49,7 +50,7 @@ fun MakakaiExpandableCard(
         },
         modifier = modifier
             .fillMaxWidth()
-            .animateContentSize(MakakaiMotion.spatial()),
+            .animateContentSize(MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial())),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -78,8 +79,8 @@ fun MakakaiExpandableCard(
             }
             AnimatedVisibility(
                 visible = expanded,
-                enter = expandVertically(MakakaiMotion.spatial()) + fadeIn(),
-                exit = shrinkVertically(MakakaiMotion.spatial()) + fadeOut()
+                enter = expandVertically(animationSpec = MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial())) + fadeIn(),
+                exit = shrinkVertically(animationSpec = MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial())) + fadeOut()
             ) {
                 Column(
                     modifier = Modifier
