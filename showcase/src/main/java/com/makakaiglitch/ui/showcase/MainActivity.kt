@@ -60,6 +60,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -677,6 +678,7 @@ private fun ColorSample(label: String, color: androidx.compose.ui.graphics.Color
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MotionPage(enabled: Boolean) {
     var expanded by rememberSaveable { mutableStateOf(false) }
