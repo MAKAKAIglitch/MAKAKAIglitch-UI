@@ -3,6 +3,7 @@ package com.makakaiglitch.ui.components
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -118,7 +119,7 @@ fun MakakaiExpressiveNavigationBar(
                 animationSpec = if (animationsEnabled) {
                     spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)
                 } else {
-                    spring(dampingRatio = 1f, stiffness = Spring.StiffnessHigh)
+                    snap()
                 },
                 label = "makakai-navigation-icon-$index"
             )
