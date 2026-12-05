@@ -55,6 +55,7 @@ fun MakakaiExpressiveCard(
     contentPadding: Dp = 20.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val haptic = rememberMakakaiHapticFeedback()
     val shape = MaterialTheme.shapes.extraLarge
     val containerColor = when (variant) {
         MakakaiCardVariant.Filled -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -76,7 +77,7 @@ fun MakakaiExpressiveCard(
 
     if (onClick != null) {
         Card(
-            onClick = onClick,
+            onClick = { haptic(); onClick() },
             modifier = modifier,
             shape = shape,
             colors = colors,
@@ -116,6 +117,7 @@ fun MakakaiExpressiveButton(
     enabled: Boolean = true,
     animationsEnabled: Boolean = true
 ) {
+    val haptic = rememberMakakaiHapticFeedback()
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale = animateFloatAsState(
@@ -128,7 +130,7 @@ fun MakakaiExpressiveButton(
         label = "makakai-button-press"
     )
     Button(
-        onClick = onClick,
+        onClick = { haptic(); onClick() },
         modifier = modifier.graphicsLayer {
             scaleX = scale.value
             scaleY = scale.value
@@ -184,6 +186,7 @@ fun MakakaiExpressiveNavigationBar(
     modifier: Modifier = Modifier,
     animationsEnabled: Boolean = true
 ) {
+    val haptic = rememberMakakaiHapticFeedback()
     NavigationBar(modifier = modifier) {
         items.forEachIndexed { index, item ->
             val selected = selectedIndex == index
@@ -198,7 +201,7 @@ fun MakakaiExpressiveNavigationBar(
             )
             NavigationBarItem(
                 selected = selected,
-                onClick = { onItemSelected(index) },
+                onClick = { haptic(); onItemSelected(index) },
                 icon = {
                     Icon(
                         imageVector = item.icon,
