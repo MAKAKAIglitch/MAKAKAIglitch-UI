@@ -1,11 +1,15 @@
 package com.makakaiglitch.ui.theme
 
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
@@ -59,9 +63,17 @@ fun MakakaiTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     primaryColor: Color? = null,
     cornerRadius: Dp = 18.dp,
+    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val baseColors = if (darkTheme) MakakaiDarkColors else MakakaiLightColors
+    val context = LocalContext.current
+    val baseColors = when {
+        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        }
+        darkTheme -> MakakaiDarkColors
+        else -> MakakaiLightColors
+    }
     val colors = if (primaryColor != null) {
         val contentColor = if (primaryColor.luminance() > 0.5f) Color(0xFF151515) else Color.White
         baseColors.copy(primary = primaryColor, onPrimary = contentColor)
