@@ -1,5 +1,8 @@
 package com.makakaiglitch.ui.components
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +17,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,7 +48,7 @@ fun MakakaiCard(
     content: @Composable () -> Unit
 ) {
     Card(
-        modifier = modifier,
+        modifier = modifier.animateContentSize(spring(dampingRatio = 0.86f, stiffness = 420f)),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f)
@@ -62,7 +66,7 @@ fun MakakaiSectionTitle(
     modifier: Modifier = Modifier,
     subtitle: String? = null
 ) {
-    Column(modifier = modifier.padding(bottom = 8.dp)) {
+    Column(modifier = modifier.animateContentSize(spring(dampingRatio = 0.86f, stiffness = 420f)).padding(bottom = 8.dp)) {
         Text(title, style = MaterialTheme.typography.titleLarge)
         if (subtitle != null) {
             Text(
@@ -110,20 +114,25 @@ fun MakakaiSliderRow(
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
+    val animatedValue by animateFloatAsState(
+        targetValue = value,
+        animationSpec = spring(dampingRatio = 1f, stiffness = 900f),
+        label = "makakai-slider-value"
+    )
+    Column(modifier = modifier.fillMaxWidth().animateContentSize(spring(dampingRatio = 0.86f, stiffness = 420f))) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(
-                value.toInt().toString(),
+                animatedValue.toInt().toString(),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
         }
         Slider(
-            value = value,
+            value = animatedValue,
             onValueChange = onValueChange,
             valueRange = valueRange
         )
