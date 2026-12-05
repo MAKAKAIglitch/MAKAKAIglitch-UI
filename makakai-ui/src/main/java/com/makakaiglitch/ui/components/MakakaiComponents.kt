@@ -48,10 +48,13 @@ fun MakakaiButton(
 @Composable
 fun MakakaiCard(
     modifier: Modifier = Modifier,
+    animationsEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
     Card(
-        modifier = modifier.animateContentSize(MakakaiMotion.spatial()),
+        modifier = modifier.animateContentSize(
+            MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial())
+        ),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f)
@@ -67,9 +70,14 @@ fun MakakaiCard(
 fun MakakaiSectionTitle(
     title: String,
     modifier: Modifier = Modifier,
-    subtitle: String? = null
+    subtitle: String? = null,
+    animationsEnabled: Boolean = true
 ) {
-    Column(modifier = modifier.animateContentSize(MakakaiMotion.spatial()).padding(bottom = 8.dp)) {
+    Column(
+        modifier = modifier
+            .animateContentSize(MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial()))
+            .padding(bottom = 8.dp)
+    ) {
         Text(title, style = MaterialTheme.typography.titleLarge)
         if (subtitle != null) {
             Text(
@@ -115,16 +123,24 @@ fun MakakaiSliderRow(
     value: Float,
     onValueChange: (Float) -> Unit,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    animationsEnabled: Boolean = true
 ) {
     val animatedValue by animateFloatAsState(
         targetValue = value,
-        animationSpec = spring(dampingRatio = 1f, stiffness = 900f),
+        animationSpec = MakakaiMotion.spec(
+            animationsEnabled,
+            spring(dampingRatio = 1f, stiffness = 900f)
+        ),
         label = "makakai-slider-value"
     )
     val interactionSource = remember { MutableInteractionSource() }
     val isDragging by interactionSource.collectIsDraggedAsState()
-    Column(modifier = modifier.fillMaxWidth().animateContentSize(MakakaiMotion.spatial())) {
+    Column(
+        modifier = modifier.fillMaxWidth().animateContentSize(
+            MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial())
+        )
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
