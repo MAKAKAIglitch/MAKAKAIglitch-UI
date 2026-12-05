@@ -107,8 +107,9 @@ fun MakakaiSettingsCategoryTile(
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     iconTint: Color = MaterialTheme.colorScheme.primary
 ) {
+    val haptic = rememberMakakaiHapticFeedback()
     Card(
-        onClick = onClick,
+        onClick = { haptic(); onClick() },
         modifier = modifier.defaultMinSize(minHeight = 132.dp),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = containerColor)
@@ -154,8 +155,9 @@ fun MakakaiSettingsRow(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
+    val haptic = rememberMakakaiHapticFeedback()
     val clickableModifier = if (onClick != null && checked == null) {
-        Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+        Modifier.clickable(enabled = enabled, role = Role.Button, onClick = { haptic(); onClick() })
     } else {
         Modifier
     }
@@ -187,7 +189,7 @@ fun MakakaiSettingsRow(
             }
         }
         if (checked != null && onCheckedChange != null) {
-            Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+            Switch(checked = checked, onCheckedChange = { haptic(); onCheckedChange(it) }, enabled = enabled)
         }
     }
 }
