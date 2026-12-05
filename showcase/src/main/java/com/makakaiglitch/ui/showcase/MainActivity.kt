@@ -804,7 +804,8 @@ private fun MotionPage(enabled: Boolean) {
                 title = "Expandable card",
                 subtitle = "Плавное раскрытие содержимого",
                 expanded = expanded,
-                onExpandedChange = { expanded = it }
+                onExpandedChange = { expanded = it },
+                animationsEnabled = enabled
             ) {
                 Text(
                     "Контент раскрывается через spring-анимацию и остаётся управляемым состоянием экрана.",
@@ -813,7 +814,10 @@ private fun MotionPage(enabled: Boolean) {
             }
         }
         item {
-            MakakaiExpressiveCard(variant = MakakaiCardVariant.Tonal) {
+            MakakaiExpressiveCard(
+                variant = MakakaiCardVariant.Tonal,
+                animationsEnabled = enabled
+            ) {
                 Text("Bottom sheet", style = MaterialTheme.typography.titleMedium)
                 Text(
                     "Модальная панель с общей формой и цветами темы.",
