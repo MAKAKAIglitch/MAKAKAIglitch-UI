@@ -94,7 +94,7 @@ fun MakakaiExpressiveCard(
         }
     } else {
         Card(
-            modifier = modifier.animateContentSize(MakakaiMotion.spatial()),
+            modifier = modifier.animateContentSize(MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial())),
             shape = shape,
             colors = colors,
             border = border,
