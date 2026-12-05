@@ -60,14 +60,18 @@ fun MakakaiSettingsSearchBar(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = "Поиск настроек",
-    expanded: Boolean = false
+    expanded: Boolean = false,
+    animationsEnabled: Boolean = true
 ) {
+    val searchModifier = if (animationsEnabled) {
+        modifier.fillMaxWidth().animateContentSize(spring(dampingRatio = 0.82f, stiffness = 520f))
+    } else {
+        modifier.fillMaxWidth()
+    }
     TextField(
         value = query,
         onValueChange = onQueryChange,
-        modifier = modifier
-            .fillMaxWidth()
-            .animateContentSize(spring(dampingRatio = 0.82f, stiffness = 520f)),
+        modifier = searchModifier,
         singleLine = true,
         shape = if (expanded) MaterialTheme.shapes.large else MaterialTheme.shapes.extraLarge,
         placeholder = { Text(placeholder) },
