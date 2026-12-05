@@ -1,0 +1,45 @@
+# Using MAKAKAIglitch UI
+
+## Add the module
+
+During development, include the library module in your Android project:
+
+```kotlin
+dependencies {
+    implementation(project(":makakai-ui"))
+}
+```
+
+For another repository, include the module as a Gradle composite/project dependency or publish a versioned artifact once the release process is established. Maven publication is intentionally not configured in 0.1.0.
+
+## Apply the theme
+
+```kotlin
+import com.makakaiglitch.ui.theme.MakakaiTheme
+
+@Composable
+fun App() {
+    MakakaiTheme(darkTheme = true) {
+        // Your application content
+    }
+}
+```
+
+## Use components
+
+```kotlin
+import com.makakaiglitch.ui.components.MakakaiButton
+import com.makakaiglitch.ui.components.MakakaiCard
+
+@Composable
+fun ExampleScreen() {
+    MakakaiCard {
+        MakakaiButton(
+            text = "Continue",
+            onClick = { /* Handle the action */ }
+        )
+    }
+}
+```
+
+The current public API is an early 0.x foundation and may change. The library currently includes a theme entry point, a small set of branded components, and a central icon facade. Check the source before depending on an API in a production app.
