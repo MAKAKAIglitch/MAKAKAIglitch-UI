@@ -4,8 +4,11 @@
 
 The initial project targets Android and uses:
 
-- Android Studio with support for Android Gradle Plugin 9.5.
+- Android Studio with support for Android Gradle Plugin 9.5.0.
+- Gradle 9.6.0 (required by AGP 9.5.0).
 - JDK 17 or newer as required by the selected Android Studio/Gradle toolchain.
+- Kotlin 2.4.10 and the matching Compose compiler Gradle plugin are pinned in the root build file.
+- Compose BOM 2026.11.01 keeps Compose artifacts aligned.
 - Android SDK Platform 37.
 - An Android device or emulator for running Showcase.
 
