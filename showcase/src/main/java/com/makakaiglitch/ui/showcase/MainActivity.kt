@@ -51,8 +51,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -82,6 +80,8 @@ import com.makakaiglitch.ui.components.MakakaiSwitchRow
 import com.makakaiglitch.ui.components.MakakaiSettingsSearchBar
 import com.makakaiglitch.ui.components.MakakaiSettingsCategoryTile
 import com.makakaiglitch.ui.components.MakakaiSettingsRow
+import com.makakaiglitch.ui.components.MakakaiExpressiveNavigationBar
+import com.makakaiglitch.ui.components.MakakaiNavigationItem
 import com.makakaiglitch.ui.icons.MakakaiIcons
 import com.makakaiglitch.ui.theme.MakakaiTheme
 
@@ -107,6 +107,8 @@ private val destinations = listOf(
     ShowcaseDestination("Анимации", Icons.Filled.AutoAwesome)
 )
 
+private val navigationItems = destinations.map { MakakaiNavigationItem(it.title, it.icon) }
+
 @Composable
 private fun ShowcaseApp() {
     val context = LocalContext.current
@@ -124,16 +126,12 @@ private fun ShowcaseApp() {
     ) {
         Scaffold(
             bottomBar = {
-                NavigationBar {
-                    destinations.forEachIndexed { index, destination ->
-                        NavigationBarItem(
-                            selected = selectedPage == index,
-                            onClick = { selectedPage = index },
-                            icon = { androidx.compose.material3.Icon(destination.icon, contentDescription = destination.title) },
-                            label = { Text(destination.title) }
-                        )
-                    }
-                }
+                MakakaiExpressiveNavigationBar(
+                    items = navigationItems,
+                    selectedIndex = selectedPage,
+                    onItemSelected = { selectedPage = it },
+                    animationsEnabled = motionEnabled
+                )
             }
         ) { innerPadding ->
             AnimatedContent(
