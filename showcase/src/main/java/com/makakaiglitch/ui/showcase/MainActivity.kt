@@ -154,6 +154,15 @@ private fun ShowcaseApp() {
     var cornerRadius by rememberSaveable { mutableFloatStateOf(preferences.getFloat("corner_radius", 18f).coerceIn(4f, 32f)) }
     var motionEnabled by rememberSaveable { mutableStateOf(preferences.getBoolean("motion_enabled", true)) }
     var dynamicColor by rememberSaveable { mutableStateOf(preferences.getBoolean("dynamic_color", true)) }
+    val animatedCornerRadius by animateFloatAsState(
+        targetValue = cornerRadius,
+        animationSpec = if (motionEnabled) {
+            spring(stiffness = Spring.StiffnessMediumLow)
+        } else {
+            tween(durationMillis = 0)
+        },
+        label = "showcaseCornerRadius"
+    )
     val collapseRangePx = with(LocalDensity.current) { 48.dp.toPx() }
     var collapseOffset by remember { mutableFloatStateOf(0f) }
     val collapseConnection = remember(collapseRangePx) {
