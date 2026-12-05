@@ -163,6 +163,7 @@ private fun ShowcaseApp() {
             topBar = {
                 MakakaiCollapsibleTopBar(
                     title = destinations[selectedPage].title,
+                    subtitle = "MAKAKAIglitch UI",
                     collapseFraction = scrollBehavior.state.collapsedFraction,
                     expandedHeight = 112.dp,
                     collapsedHeight = 64.dp
