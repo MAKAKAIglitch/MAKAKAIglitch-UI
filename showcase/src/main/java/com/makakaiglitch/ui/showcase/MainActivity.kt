@@ -155,7 +155,7 @@ private fun ShowcaseApp() {
     MakakaiTheme(
         darkTheme = darkTheme,
         primaryColor = accentColors[accentIndex],
-        cornerRadius = cornerRadius.dp,
+        cornerRadius = animatedCornerRadius.dp,
         dynamicColor = dynamicColor
     ) {
         Scaffold(
