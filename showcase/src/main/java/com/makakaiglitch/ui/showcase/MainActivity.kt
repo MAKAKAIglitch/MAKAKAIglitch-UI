@@ -79,6 +79,9 @@ import com.makakaiglitch.ui.components.MakakaiCard
 import com.makakaiglitch.ui.components.MakakaiSectionTitle
 import com.makakaiglitch.ui.components.MakakaiSliderRow
 import com.makakaiglitch.ui.components.MakakaiSwitchRow
+import com.makakaiglitch.ui.components.MakakaiSettingsSearchBar
+import com.makakaiglitch.ui.components.MakakaiSettingsCategoryTile
+import com.makakaiglitch.ui.components.MakakaiSettingsRow
 import com.makakaiglitch.ui.icons.MakakaiIcons
 import com.makakaiglitch.ui.theme.MakakaiTheme
 
@@ -182,46 +185,172 @@ private val accentColors = listOf(
 
 @Composable
 private fun HomePage(onOpenComponents: () -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
     var tapCount by rememberSaveable { mutableIntStateOf(0) }
+
+    val categories = listOf(
+        Triple("Компоненты", "Кнопки, карточки и поля", Icons.Filled.Widgets),
+        Triple("Темы", "Цвета и оформление", Icons.Filled.Palette),
+        Triple("Иконки", "Каталог значков", Icons.Filled.AutoAwesome),
+        Triple("Анимации", "Движение и переходы", Icons.Filled.Star)
+    )
+    val filteredCategories = categories.filter {
+        it.first.contains(query, ignoreCase = true) ||
+            it.second.contains(query, ignoreCase = true)
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            start = 20.dp, top = 24.dp, end = 20.dp, bottom = 28.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         item {
-            Text("MAKAKAIglitch UI", style = MaterialTheme.typography.headlineMedium)
-            Text(
-                "Твоя библиотека интерфейсов для Android",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        item {
-            MakakaiCard {
-                Text("Makakai Material", style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(6.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(
-                    "Первый стиль библиотеки: Material 3 с собственной палитрой, формами и компонентами.",
+                    "MAKAKAIglitch",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text("Твой интерфейс.", style = MaterialTheme.typography.headlineLarge)
+                Text(
+                    "Material 3 Expressive · Android UI Kit",
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(Modifier.height(14.dp))
-                MakakaiButton(text = "Открыть компоненты", onClick = onOpenComponents)
             }
         }
         item {
-            MakakaiCard {
-                Text("Проверка нажатий", style = MaterialTheme.typography.titleMedium)
-                Text("Нажатий: $tapCount", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(8.dp))
-                MakakaiButton(text = "Нажми меня", onClick = { tapCount++ })
-            }
-        }
-        item {
-            MakakaiSectionTitle(
-                title = "Версия 0.1.0",
-                subtitle = "Фундамент проекта находится в разработке"
+            MakakaiSettingsSearchBar(
+                query = query,
+                onQueryChange = { query = it },
+                placeholder = "Найти раздел или компонент"
             )
+        }
+        if (query.isBlank()) {
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(22.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            "PIXEL-INSPIRED DESIGN",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            "Интерфейс, который чувствуется.",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            "Выразительные формы, живые поверхности и плавные переходы — в единой системе компонентов.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        MakakaiButton(
+                            text = "Открыть компоненты",
+                            onClick = onOpenComponents
+                        )
+                    }
+                }
+            }
+            item {
+                MakakaiSectionTitle(
+                    title = "Исследуй интерфейс",
+                    subtitle = "Основные разделы библиотеки"
+                )
+            }
+        }
+        if (filteredCategories.isNotEmpty()) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    filteredCategories.chunked(2).forEach { pair ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            pair.forEach { (title, subtitle, icon) ->
+                                MakakaiSettingsCategoryTile(
+                                    title = title,
+                                    subtitle = subtitle,
+                                    icon = icon,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = {
+                                        when (title) {
+                                            "Компоненты" -> onOpenComponents()
+                                        }
+                                    }
+                                )
+                            }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        } else {
+            item {
+                Text(
+                    "Ничего не найдено",
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        if (query.isBlank()) {
+            item {
+                MakakaiSectionTitle(
+                    title = "Недавно открыто",
+                    subtitle = "Быстрый доступ к демонстрациям"
+                )
+            }
+            item {
+                Card(
+                    shape = MaterialTheme.shapes.extraLarge,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                    )
+                ) {
+                    MakakaiSettingsRow(
+                        title = "Motion playground",
+                        description = "Пружины, масштабирование и появление контента",
+                        icon = Icons.Filled.AutoAwesome,
+                        onClick = { }
+                    )
+                    androidx.compose.material3.HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                    )
+                    MakakaiSettingsRow(
+                        title = "Theme editor",
+                        description = "Палитра, форма и поведение интерфейса",
+                        icon = Icons.Filled.Palette,
+                        onClick = { }
+                    )
+                }
+            }
+            item {
+                MakakaiCard {
+                    Text("Интерактивная демонстрация", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Нажатий: $tapCount",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    MakakaiButton(
+                        text = "Проверить отклик",
+                        onClick = { tapCount++ }
+                    )
+                }
+            }
         }
     }
 }
