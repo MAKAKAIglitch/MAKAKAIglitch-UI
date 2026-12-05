@@ -22,6 +22,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -145,6 +146,7 @@ fun MakakaiExpressiveButton(
  * Rounded expressive modal sheet using the current theme's surface and shape.
  * The caller owns visibility and the SheetState.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MakakaiExpressiveBottomSheet(
     onDismissRequest: () -> Unit,
