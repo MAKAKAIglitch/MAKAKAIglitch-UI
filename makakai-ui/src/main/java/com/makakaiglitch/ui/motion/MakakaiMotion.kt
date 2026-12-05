@@ -1,6 +1,8 @@
 package com.makakaiglitch.ui.motion
 
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 
 /**
@@ -28,4 +30,10 @@ object MakakaiMotion {
         dampingRatio = 0.72f,
         stiffness = Spring.StiffnessLow
     )
+
+    /** Returns an immediate snap when the host app disables motion. */
+    fun <T> spec(
+        animationsEnabled: Boolean,
+        animated: FiniteAnimationSpec<T>
+    ): FiniteAnimationSpec<T> = if (animationsEnabled) animated else snap()
 }
