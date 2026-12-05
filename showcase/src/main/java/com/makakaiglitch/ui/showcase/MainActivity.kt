@@ -21,6 +21,28 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Widgets
@@ -36,6 +58,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -271,21 +294,55 @@ private fun ComponentsPage() {
 
 @Composable
 private fun IconsPage() {
+    var query by rememberSaveable { mutableStateOf("") }
     val icons = listOf(
+        "Add" to Icons.Filled.Add,
+        "ArrowBack" to Icons.Filled.ArrowBack,
+        "ArrowForward" to Icons.Filled.ArrowForward,
+        "Build" to Icons.Filled.Build,
+        "Check" to Icons.Filled.Check,
+        "Close" to Icons.Filled.Close,
+        "Delete" to Icons.Filled.Delete,
+        "Download" to Icons.Filled.Download,
+        "Edit" to Icons.Filled.Edit,
+        "Favorite" to Icons.Filled.Favorite,
         "Home" to MakakaiIcons.Home,
-        "Components" to MakakaiIcons.Components,
-        "Themes" to MakakaiIcons.Themes,
+        "Info" to Icons.Filled.Info,
+        "LocationOn" to Icons.Filled.LocationOn,
+        "Menu" to Icons.Filled.Menu,
+        "MoreVert" to Icons.Filled.MoreVert,
+        "Notifications" to Icons.Filled.Notifications,
+        "Palette" to MakakaiIcons.Themes,
+        "Search" to Icons.Filled.Search,
+        "Settings" to Icons.Filled.Settings,
+        "Share" to Icons.Filled.Share,
+        "Star" to Icons.Filled.Star,
+        "Visibility" to Icons.Filled.Visibility,
+        "Widgets" to MakakaiIcons.Components,
+        "Wifi" to Icons.Filled.Wifi,
+        "Warning" to Icons.Filled.Warning,
         "Motion" to MakakaiIcons.Motion,
-        "Dark mode" to MakakaiIcons.DarkMode
+        "DarkMode" to MakakaiIcons.DarkMode
     )
+    val filteredIcons = icons.filter { it.first.contains(query, ignoreCase = true) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { MakakaiSectionTitle("Иконки", "Единая точка доступа к используемым значкам") }
-        items(icons) { (name, icon) ->
+        item { MakakaiSectionTitle("Иконки", "${icons.size} значков · поиск по названию") }
+        item {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Найти иконку") },
+                leadingIcon = { androidx.compose.material3.Icon(Icons.Filled.Search, contentDescription = null) },
+                singleLine = true
+            )
+        }
+        items(filteredIcons) { (name, icon) ->
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -294,12 +351,17 @@ private fun IconsPage() {
                 ) {
                     androidx.compose.material3.Icon(icon, contentDescription = name)
                     Text(name, style = MaterialTheme.typography.bodyLarge)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { query = name }, content = { Text("Выбрать") })
                 }
             }
         }
+        if (filteredIcons.isEmpty()) {
+            item { Text("Ничего не найдено", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
         item {
             Text(
-                "Сейчас используется Compose Material Icons Extended. Собственные векторные иконки MAKAKAIglitch добавим отдельным набором.",
+                "Каталог собран на базе Material Icons Extended. Названия иконок доступны через MakakaiIcons или напрямую через Compose Material Icons.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
