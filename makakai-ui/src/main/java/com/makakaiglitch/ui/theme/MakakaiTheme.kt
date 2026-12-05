@@ -7,6 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,7 +63,8 @@ fun MakakaiTheme(
 ) {
     val baseColors = if (darkTheme) MakakaiDarkColors else MakakaiLightColors
     val colors = if (primaryColor != null) {
-        baseColors.copy(primary = primaryColor)
+        val contentColor = if (primaryColor.luminance() > 0.5f) Color(0xFF151515) else Color.White
+        baseColors.copy(primary = primaryColor, onPrimary = contentColor)
     } else {
         baseColors
     }
