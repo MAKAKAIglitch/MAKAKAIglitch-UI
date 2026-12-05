@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,9 +46,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import com.makakaiglitch.ui.components.MakakaiButton
 import com.makakaiglitch.ui.components.MakakaiCard
 import com.makakaiglitch.ui.components.MakakaiSectionTitle
@@ -80,10 +83,19 @@ private val destinations = listOf(
 
 @Composable
 private fun ShowcaseApp() {
-    var darkTheme by rememberSaveable { mutableStateOf(true) }
+    val context = LocalContext.current
+    val preferences = remember { context.getSharedPreferences("makakai-showcase", android.content.Context.MODE_PRIVATE) }
+    var darkTheme by rememberSaveable { mutableStateOf(preferences.getBoolean("dark_theme", true)) }
     var selectedPage by rememberSaveable { mutableIntStateOf(0) }
+    var accentIndex by rememberSaveable { mutableIntStateOf(preferences.getInt("accent_index", 0).coerceIn(0, accentColors.lastIndex)) }
+    var cornerRadius by rememberSaveable { mutableFloatStateOf(preferences.getFloat("corner_radius", 18f).coerceIn(4f, 32f)) }
+    var motionEnabled by rememberSaveable { mutableStateOf(preferences.getBoolean("motion_enabled", true)) }
 
-    MakakaiTheme(darkTheme = darkTheme) {
+    MakakaiTheme(
+        darkTheme = darkTheme,
+        primaryColor = accentColors[accentIndex],
+        cornerRadius = cornerRadius.dp
+    ) {
         Scaffold(
             bottomBar = {
                 NavigationBar {
@@ -107,13 +119,43 @@ private fun ShowcaseApp() {
                     0 -> HomePage(onOpenComponents = { selectedPage = 1 })
                     1 -> ComponentsPage()
                     2 -> IconsPage()
-                    3 -> ThemesPage(darkTheme = darkTheme, onDarkThemeChange = { darkTheme = it })
-                    else -> MotionPage()
+                    3 -> ThemesPage(
+                        darkTheme = darkTheme,
+                        onDarkThemeChange = {
+                            darkTheme = it
+                            preferences.edit().putBoolean("dark_theme", it).apply()
+                        },
+                        accentIndex = accentIndex,
+                        onAccentChange = {
+                            accentIndex = it
+                            preferences.edit().putInt("accent_index", it).apply()
+                        },
+                        cornerRadius = cornerRadius,
+                        onCornerRadiusChange = {
+                            cornerRadius = it
+                            preferences.edit().putFloat("corner_radius", it).apply()
+                        },
+                        motionEnabled = motionEnabled,
+                        onMotionChange = {
+                            motionEnabled = it
+                            preferences.edit().putBoolean("motion_enabled", it).apply()
+                        }
+                    )
+                    else -> MotionPage(enabled = motionEnabled)
                 }
             }
         }
     }
 }
+
+private val accentColors = listOf(
+    Color(0xFF315DCE),
+    Color(0xFF6750A4),
+    Color(0xFF006B5F),
+    Color(0xFFB3261E),
+    Color(0xFF9A4778),
+    Color(0xFF526600)
+)
 
 @Composable
 private fun HomePage(onOpenComponents: () -> Unit) {
@@ -266,31 +308,95 @@ private fun IconsPage() {
 }
 
 @Composable
-private fun ThemesPage(darkTheme: Boolean, onDarkThemeChange: (Boolean) -> Unit) {
+private fun ThemesPage(
+    darkTheme: Boolean,
+    onDarkThemeChange: (Boolean) -> Unit,
+    accentIndex: Int,
+    onAccentChange: (Int) -> Unit,
+    cornerRadius: Float,
+    onCornerRadiusChange: (Float) -> Unit,
+    motionEnabled: Boolean,
+    onMotionChange: (Boolean) -> Unit
+) {
+    val accentNames = listOf("Blue", "Violet", "Teal", "Red", "Rose", "Lime")
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item { MakakaiSectionTitle("Темы", "Настройки внешнего вида Showcase") }
+        item { MakakaiSectionTitle("Редактор темы", "Изменения применяются сразу и сохраняются на устройстве") }
         item {
             MakakaiCard {
+                Text("Цвет акцента", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Выбери фирменный цвет для кнопок и активных элементов.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Spacer(Modifier.height(10.dp))
+                accentNames.forEachIndexed { index, name ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable { onAccentChange(index) }.padding(vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Card(
+                                modifier = Modifier.height(30.dp).weight(0.1f),
+                                colors = CardDefaults.cardColors(containerColor = accentColors[index])
+                            ) { }
+                            Text(name)
+                        }
+                        if (accentIndex == index) {
+                            Text("Выбрано", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                }
+            }
+        }
+        item {
+            MakakaiCard {
+                Text("Форма компонентов", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Общий радиус скругления: ${cornerRadius.toInt()} dp",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Slider(
+                    value = cornerRadius,
+                    onValueChange = onCornerRadiusChange,
+                    valueRange = 4f..32f
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    MakakaiButton("Сдержанный", onClick = { onCornerRadiusChange(10f) })
+                    MakakaiButton("Мягкий", onClick = { onCornerRadiusChange(24f) })
+                }
+            }
+        }
+        item {
+            MakakaiCard {
+                Text("Поведение", style = MaterialTheme.typography.titleMedium)
                 MakakaiSwitchRow(
                     title = "Тёмная тема",
-                    description = "Переключает всю демонстрацию между светлой и тёмной палитрой",
+                    description = "Переключает всю демонстрацию",
                     checked = darkTheme,
                     onCheckedChange = onDarkThemeChange
+                )
+                MakakaiSwitchRow(
+                    title = "Анимации",
+                    description = "Включает демонстрационные переходы",
+                    checked = motionEnabled,
+                    onCheckedChange = onMotionChange
                 )
             }
         }
         item {
             MakakaiCard {
-                Text("Цветовая схема", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(12.dp))
-                ColorSample("Primary", MaterialTheme.colorScheme.primary)
-                ColorSample("Secondary", MaterialTheme.colorScheme.secondary)
-                ColorSample("Surface", MaterialTheme.colorScheme.surfaceVariant)
-                ColorSample("Accent container", MaterialTheme.colorScheme.primaryContainer)
+                Text("Предпросмотр", style = MaterialTheme.typography.titleMedium)
+                Text("Так будут выглядеть компоненты с текущими настройками.")
+                Spacer(Modifier.height(10.dp))
+                MakakaiButton("Основное действие", onClick = {})
+                Spacer(Modifier.height(8.dp))
+                androidx.compose.material3.OutlinedButton(onClick = {}) { Text("Вторичное действие") }
             }
         }
     }
@@ -312,11 +418,11 @@ private fun ColorSample(label: String, color: androidx.compose.ui.graphics.Color
 }
 
 @Composable
-private fun MotionPage() {
+private fun MotionPage(enabled: Boolean) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val scale by animateFloatAsState(
-        targetValue = if (expanded) 1f else 0.82f,
-        animationSpec = spring(stiffness = 420f),
+        targetValue = if (!enabled || expanded) 1f else 0.82f,
+        animationSpec = if (enabled) spring(stiffness = 420f) else androidx.compose.animation.core.snap(),
         label = "demo-scale"
     )
 
@@ -355,7 +461,7 @@ private fun MotionPage() {
                     text = if (expanded) "Уменьшить" else "Увеличить",
                     onClick = { expanded = !expanded }
                 )
-                AnimatedVisibility(visible = expanded) {
+                AnimatedVisibility(visible = expanded && enabled) {
                     Text(
                         "Состояние изменилось — контент появился с анимацией.",
                         modifier = Modifier.padding(top = 12.dp),
