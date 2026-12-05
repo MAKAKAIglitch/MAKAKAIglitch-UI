@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.makakaiglitch.ui.motion.MakakaiMotion
 
 /** Visual treatment for an expressive surface. */
 enum class MakakaiCardVariant {
@@ -79,7 +80,7 @@ fun MakakaiExpressiveCard(
     if (onClick != null) {
         Card(
             onClick = { haptic(); onClick() },
-            modifier = modifier.animateContentSize(spring(dampingRatio = 0.84f, stiffness = 420f)),
+            modifier = modifier.animateContentSize(MakakaiMotion.spatial()),
             shape = shape,
             colors = colors,
             border = border,
@@ -92,7 +93,7 @@ fun MakakaiExpressiveCard(
         }
     } else {
         Card(
-            modifier = modifier.animateContentSize(spring(dampingRatio = 0.84f, stiffness = 420f)),
+            modifier = modifier.animateContentSize(MakakaiMotion.spatial()),
             shape = shape,
             colors = colors,
             border = border,
