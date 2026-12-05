@@ -73,7 +73,7 @@ private data class ShowcaseDestination(
 private val destinations = listOf(
     ShowcaseDestination("Главная", Icons.Filled.Home),
     ShowcaseDestination("Компоненты", Icons.Filled.Widgets),
-    ShowcaseDestination("Иконки", MakakaiIcons.Themes),
+    ShowcaseDestination("Иконки", MakakaiIcons.IconCatalog),
     ShowcaseDestination("Темы", Icons.Filled.Palette),
     ShowcaseDestination("Анимации", Icons.Filled.AutoAwesome)
 )
