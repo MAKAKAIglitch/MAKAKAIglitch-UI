@@ -96,6 +96,7 @@ import com.makakaiglitch.ui.components.MakakaiExpressiveCard
 import com.makakaiglitch.ui.components.MakakaiCardVariant
 import com.makakaiglitch.ui.components.MakakaiExpressiveButton
 import com.makakaiglitch.ui.components.MakakaiExpressiveBottomSheet
+import com.makakaiglitch.ui.components.MakakaiAnimatedVisibility
 import com.makakaiglitch.ui.icons.MakakaiIcons
 import com.makakaiglitch.ui.theme.MakakaiTheme
 
@@ -723,7 +724,7 @@ private fun MotionPage(enabled: Boolean) {
                     text = if (expanded) "Уменьшить" else "Увеличить",
                     onClick = { expanded = !expanded }
                 )
-                AnimatedVisibility(visible = expanded && enabled) {
+                MakakaiAnimatedVisibility(visible = expanded, animationsEnabled = enabled) {
                     Text(
                         "Состояние изменилось — контент появился с анимацией.",
                         modifier = Modifier.padding(top = 12.dp),
