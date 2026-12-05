@@ -82,6 +82,8 @@ import com.makakaiglitch.ui.components.MakakaiSettingsCategoryTile
 import com.makakaiglitch.ui.components.MakakaiSettingsRow
 import com.makakaiglitch.ui.components.MakakaiExpressiveNavigationBar
 import com.makakaiglitch.ui.components.MakakaiNavigationItem
+import com.makakaiglitch.ui.components.MakakaiExpressiveCard
+import com.makakaiglitch.ui.components.MakakaiCardVariant
 import com.makakaiglitch.ui.icons.MakakaiIcons
 import com.makakaiglitch.ui.theme.MakakaiTheme
 
@@ -371,6 +373,27 @@ private fun ComponentsPage() {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item { MakakaiSectionTitle("Компоненты", "Интерактивные элементы библиотеки") }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Expressive surfaces", style = MaterialTheme.typography.titleMedium)
+                MakakaiExpressiveCard(variant = MakakaiCardVariant.Filled) {
+                    Text("Filled", style = MaterialTheme.typography.titleMedium)
+                    Text("Спокойная базовая поверхность")
+                }
+                MakakaiExpressiveCard(variant = MakakaiCardVariant.Tonal) {
+                    Text("Tonal", style = MaterialTheme.typography.titleMedium)
+                    Text("Мягкий цветовой акцент")
+                }
+                MakakaiExpressiveCard(variant = MakakaiCardVariant.Elevated) {
+                    Text("Elevated", style = MaterialTheme.typography.titleMedium)
+                    Text("Лёгкое визуальное отделение")
+                }
+                MakakaiExpressiveCard(variant = MakakaiCardVariant.Outlined) {
+                    Text("Outlined", style = MaterialTheme.typography.titleMedium)
+                    Text("Тонкая контурная поверхность")
+                }
+            }
+        }
         item {
             MakakaiCard {
                 Text("Кнопки", style = MaterialTheme.typography.titleMedium)
