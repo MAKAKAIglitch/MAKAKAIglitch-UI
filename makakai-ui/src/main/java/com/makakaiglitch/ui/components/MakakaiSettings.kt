@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.makakaiglitch.ui.motion.MakakaiMotion
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
 
@@ -63,7 +64,7 @@ fun MakakaiSettingsSearchBar(
     animationsEnabled: Boolean = true
 ) {
     val searchModifier = if (animationsEnabled) {
-        modifier.fillMaxWidth().animateContentSize(spring(dampingRatio = 0.82f, stiffness = 520f))
+        modifier.fillMaxWidth().animateContentSize(MakakaiMotion.spatial())
     } else {
         modifier.fillMaxWidth()
     }
@@ -110,7 +111,7 @@ fun MakakaiSettingsCategoryTile(
     val haptic = rememberMakakaiHapticFeedback()
     Card(
         onClick = { haptic(); onClick() },
-        modifier = modifier.animateContentSize(spring(dampingRatio = 0.84f, stiffness = 420f)).defaultMinSize(minHeight = 132.dp),
+        modifier = modifier.animateContentSize(MakakaiMotion.spatial()).defaultMinSize(minHeight = 132.dp),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = containerColor)
     ) {
@@ -164,7 +165,7 @@ fun MakakaiSettingsRow(
 
     Row(
         modifier = modifier
-            .animateContentSize(spring(dampingRatio = 0.86f, stiffness = 420f))
+            .animateContentSize(MakakaiMotion.spatial())
             .fillMaxWidth()
             .then(clickableModifier)
             .padding(horizontal = 16.dp, vertical = 13.dp),
