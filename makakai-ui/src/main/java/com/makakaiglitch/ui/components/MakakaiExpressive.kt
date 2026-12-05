@@ -1,0 +1,143 @@
+package com.makakaiglitch.ui.components
+
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/** Visual treatment for an expressive surface. */
+enum class MakakaiCardVariant {
+    Filled,
+    Tonal,
+    Elevated,
+    Outlined
+}
+
+/**
+ * Reusable expressive surface with a consistent shape, spacing and optional click behavior.
+ * The content slot is a ColumnScope so callers can compose rich card layouts without wrappers.
+ */
+@Composable
+fun MakakaiExpressiveCard(
+    modifier: Modifier = Modifier,
+    variant: MakakaiCardVariant = MakakaiCardVariant.Tonal,
+    onClick: (() -> Unit)? = null,
+    contentPadding: Dp = 20.dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val shape = RoundedCornerShape(MaterialTheme.shapes.extraLarge.topStart)
+    val containerColor = when (variant) {
+        MakakaiCardVariant.Filled -> MaterialTheme.colorScheme.surfaceContainerHigh
+        MakakaiCardVariant.Tonal -> MaterialTheme.colorScheme.secondaryContainer
+        MakakaiCardVariant.Elevated -> MaterialTheme.colorScheme.surfaceContainerLow
+        MakakaiCardVariant.Outlined -> Color.Transparent
+    }
+    val border = if (variant == MakakaiCardVariant.Outlined) {
+        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    } else {
+        null
+    }
+    val elevation = if (variant == MakakaiCardVariant.Elevated) {
+        CardDefaults.cardElevation(defaultElevation = 2.dp, pressedElevation = 1.dp)
+    } else {
+        CardDefaults.cardElevation(defaultElevation = 0.dp)
+    }
+    val colors = CardDefaults.cardColors(containerColor = containerColor)
+
+    if (onClick != null) {
+        Card(
+            onClick = onClick,
+            modifier = modifier,
+            shape = shape,
+            colors = colors,
+            border = border,
+            elevation = elevation
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(contentPadding),
+                content = content
+            )
+        }
+    } else {
+        Card(
+            modifier = modifier,
+            shape = shape,
+            colors = colors,
+            border = border,
+            elevation = elevation
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(contentPadding),
+                content = content
+            )
+        }
+    }
+}
+
+/** A destination used by [MakakaiExpressiveNavigationBar]. */
+data class MakakaiNavigationItem(
+    val label: String,
+    val icon: ImageVector
+)
+
+/**
+ * Material 3 navigation bar with a spring response on the active icon.
+ * Selection and navigation state remain owned by the host application.
+ */
+@Composable
+fun MakakaiExpressiveNavigationBar(
+    items: List<MakakaiNavigationItem>,
+    selectedIndex: Int,
+    onItemSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    animationsEnabled: Boolean = true
+) {
+    NavigationBar(modifier = modifier) {
+        items.forEachIndexed { index, item ->
+            val selected = selectedIndex == index
+            val iconScale = animateFloatAsState(
+                targetValue = if (animationsEnabled && selected) 1.12f else 1f,
+                animationSpec = if (animationsEnabled) {
+                    spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)
+                } else {
+                    spring(dampingRatio = 1f, stiffness = Spring.StiffnessHigh)
+                },
+                label = "makakai-navigation-icon-$index"
+            )
+            NavigationBarItem(
+                selected = selected,
+                onClick = { onItemSelected(index) },
+                icon = {
+                    Icon(
+                        imageVector = item.icon,
+                        contentDescription = item.label,
+                        modifier = Modifier.scale(iconScale.value)
+                    )
+                },
+                label = { Text(item.label) }
+            )
+        }
+    }
+}
