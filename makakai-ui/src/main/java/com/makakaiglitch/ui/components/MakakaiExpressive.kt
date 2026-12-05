@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -55,6 +56,7 @@ fun MakakaiExpressiveCard(
     variant: MakakaiCardVariant = MakakaiCardVariant.Tonal,
     onClick: (() -> Unit)? = null,
     contentPadding: Dp = 20.dp,
+    animationsEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val haptic = rememberMakakaiHapticFeedback()
@@ -80,7 +82,7 @@ fun MakakaiExpressiveCard(
     if (onClick != null) {
         Card(
             onClick = { haptic(); onClick() },
-            modifier = modifier.animateContentSize(MakakaiMotion.spatial()),
+            modifier = modifier.animateContentSize(MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial())),
             shape = shape,
             colors = colors,
             border = border,
