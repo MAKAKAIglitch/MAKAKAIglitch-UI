@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.makakaiglitch.ui.showcase"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.makakaiglitch.ui.showcase"
