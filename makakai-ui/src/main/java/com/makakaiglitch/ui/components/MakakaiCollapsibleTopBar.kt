@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +21,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 
 /**
@@ -42,11 +46,12 @@ fun MakakaiCollapsibleTopBar(
     val fraction = collapseFraction.coerceIn(0f, 1f)
     val currentHeight = lerp(expandedHeight, collapsedHeight, fraction)
     val titleScale = lerp(1.12f, 0.82f, fraction)
-    val titleTranslationY = lerp(8.dp, 0.dp, fraction).value
+    val titleTranslationY = with(LocalDensity.current) { lerp(8.dp, 0.dp, fraction).toPx() }
 
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.statusBars)
             .height(currentHeight)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
