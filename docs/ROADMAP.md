@@ -5,11 +5,11 @@ This roadmap describes intended work, not completed features.
 ## 0.1.0 — Foundation
 
 - [x] Establish project direction and module boundaries.
-- [ ] Create Android Gradle project and library module.
-- [ ] Create the Showcase application.
-- [ ] Add Makakai Material light/dark theme tokens.
-- [ ] Add a first set of branded components.
-- [ ] Add a small interactive component catalogue.
+- [x] Create Android Gradle project and library module.
+- [x] Create the Showcase application.
+- [x] Add Makakai Material light/dark theme tokens.
+- [x] Add a first set of branded components.
+- [x] Add a small interactive component catalogue.
 - [ ] Verify a clean debug build and install on an Android device.
 
 ## 0.2.0 — Components
