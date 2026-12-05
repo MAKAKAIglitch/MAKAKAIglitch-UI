@@ -175,7 +175,7 @@ private fun ShowcaseApp() {
                 modifier = Modifier.fillMaxSize().padding(innerPadding)
             ) { page ->
                 when (page) {
-                    0 -> HomePage(onOpenPage = { selectedPage = it })
+                    0 -> HomePage(onOpenPage = { selectedPage = it }, animationsEnabled = motionEnabled)
                     1 -> ComponentsPage()
                     2 -> IconsPage()
                     3 -> ThemesPage(
@@ -217,7 +217,7 @@ private val accentColors = listOf(
 )
 
 @Composable
-private fun HomePage(onOpenPage: (Int) -> Unit) {
+private fun HomePage(onOpenPage: (Int) -> Unit, animationsEnabled: Boolean) {
     var query by rememberSaveable { mutableStateOf("") }
     var tapCount by rememberSaveable { mutableIntStateOf(0) }
 
@@ -258,7 +258,8 @@ private fun HomePage(onOpenPage: (Int) -> Unit) {
             MakakaiSettingsSearchBar(
                 query = query,
                 onQueryChange = { query = it },
-                placeholder = "Найти раздел или компонент"
+                placeholder = "Найти раздел или компонент",
+                animationsEnabled = animationsEnabled
             )
         }
         if (query.isBlank()) {
@@ -307,8 +308,12 @@ private fun HomePage(onOpenPage: (Int) -> Unit) {
             AnimatedContent(
                 targetState = filteredCategories,
                 transitionSpec = {
-                    fadeIn(animationSpec = spring(dampingRatio = 0.82f)) togetherWith
-                        fadeOut(animationSpec = tween(110))
+                    if (!animationsEnabled) {
+                        EnterTransition.None togetherWith ExitTransition.None
+                    } else {
+                        fadeIn(animationSpec = spring(dampingRatio = 0.82f)) togetherWith
+                            fadeOut(animationSpec = tween(110))
+                    }
                 },
                 label = "home-search-results"
             ) { results ->
