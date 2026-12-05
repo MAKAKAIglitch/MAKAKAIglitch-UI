@@ -424,7 +424,7 @@ private fun ComponentsPage() {
         contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item { MakakaiSectionTitle("Компоненты", "Интерактивные элементы библиотеки") }
+        item { MakakaiSectionTitle("Компоненты", subtitle = "Интерактивные элементы библиотеки") }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Expressive surfaces", style = MaterialTheme.typography.titleMedium)
@@ -542,7 +542,7 @@ private fun IconsPage() {
         contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item { MakakaiSectionTitle("Иконки", "${icons.size} значков · поиск по названию") }
+        item { MakakaiSectionTitle("Иконки", subtitle = "${icons.size} значков · поиск по названию") }
         item {
             OutlinedTextField(
                 value = query,
@@ -599,7 +599,7 @@ private fun ThemesPage(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item { MakakaiSectionTitle("Редактор темы", "Изменения применяются сразу и сохраняются на устройстве") }
+        item { MakakaiSectionTitle("Редактор темы", subtitle = "Изменения применяются сразу и сохраняются на устройстве") }
         item {
             MakakaiCard {
                 Text("Цвет акцента", style = MaterialTheme.typography.titleMedium)
@@ -715,7 +715,7 @@ private fun MotionPage(enabled: Boolean) {
         contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item { MakakaiSectionTitle("Анимации", "Небольшие переходы, которые объясняют изменение состояния") }
+        item { MakakaiSectionTitle("Анимации", subtitle = "Небольшие переходы, которые объясняют изменение состояния") }
         item {
             MakakaiCard {
                 Text("Масштабирование", style = MaterialTheme.typography.titleMedium)
