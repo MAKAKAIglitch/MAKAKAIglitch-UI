@@ -1,6 +1,8 @@
 package com.makakaiglitch.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -79,8 +81,8 @@ fun MakakaiExpandableCard(
             }
             AnimatedVisibility(
                 visible = expanded,
-                enter = expandVertically(animationSpec = MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial())) + fadeIn(),
-                exit = shrinkVertically(animationSpec = MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial())) + fadeOut()
+                enter = if (animationsEnabled) expandVertically(MakakaiMotion.spatial()) + fadeIn() else EnterTransition.None,
+                exit = if (animationsEnabled) shrinkVertically(MakakaiMotion.spatial()) + fadeOut() else ExitTransition.None
             ) {
                 Column(
                     modifier = Modifier
