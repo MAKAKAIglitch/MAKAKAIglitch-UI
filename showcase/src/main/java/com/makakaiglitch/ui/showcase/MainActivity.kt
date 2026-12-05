@@ -133,11 +133,13 @@ private fun ShowcaseApp() {
     var accentIndex by rememberSaveable { mutableIntStateOf(preferences.getInt("accent_index", 0).coerceIn(0, accentColors.lastIndex)) }
     var cornerRadius by rememberSaveable { mutableFloatStateOf(preferences.getFloat("corner_radius", 18f).coerceIn(4f, 32f)) }
     var motionEnabled by rememberSaveable { mutableStateOf(preferences.getBoolean("motion_enabled", true)) }
+    var dynamicColor by rememberSaveable { mutableStateOf(preferences.getBoolean("dynamic_color", true)) }
 
     MakakaiTheme(
         darkTheme = darkTheme,
         primaryColor = accentColors[accentIndex],
-        cornerRadius = cornerRadius.dp
+        cornerRadius = cornerRadius.dp,
+        dynamicColor = dynamicColor
     ) {
         Scaffold(
             bottomBar = {
@@ -198,6 +200,11 @@ private fun ShowcaseApp() {
                         onMotionChange = {
                             motionEnabled = it
                             preferences.edit().putBoolean("motion_enabled", it).apply()
+                        },
+                        dynamicColor = dynamicColor,
+                        onDynamicColorChange = {
+                            dynamicColor = it
+                            preferences.edit().putBoolean("dynamic_color", it).apply()
                         }
                     )
                     else -> MotionPage(enabled = motionEnabled)
@@ -582,7 +589,9 @@ private fun ThemesPage(
     cornerRadius: Float,
     onCornerRadiusChange: (Float) -> Unit,
     motionEnabled: Boolean,
-    onMotionChange: (Boolean) -> Unit
+    onMotionChange: (Boolean) -> Unit,
+    dynamicColor: Boolean,
+    onDynamicColorChange: (Boolean) -> Unit
 ) {
     val accentNames = listOf("Blue", "Violet", "Teal", "Red", "Rose", "Lime")
     LazyColumn(
@@ -652,6 +661,12 @@ private fun ThemesPage(
                     description = "Включает демонстрационные переходы",
                     checked = motionEnabled,
                     onCheckedChange = onMotionChange
+                )
+                MakakaiSwitchRow(
+                    title = "Динамические цвета",
+                    description = "Использует палитру Android 12+",
+                    checked = dynamicColor,
+                    onCheckedChange = onDynamicColorChange
                 )
             }
         }
