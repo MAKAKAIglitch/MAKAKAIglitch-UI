@@ -93,6 +93,7 @@ import com.makakaiglitch.ui.components.MakakaiExpressiveNavigationBar
 import com.makakaiglitch.ui.components.MakakaiNavigationItem
 import com.makakaiglitch.ui.components.MakakaiExpressiveCard
 import com.makakaiglitch.ui.components.MakakaiCardVariant
+import com.makakaiglitch.ui.components.MakakaiExpressiveButton
 import com.makakaiglitch.ui.icons.MakakaiIcons
 import com.makakaiglitch.ui.theme.MakakaiTheme
 
@@ -428,6 +429,11 @@ private fun ComponentsPage() {
                     Text("Outlined", style = MaterialTheme.typography.titleMedium)
                     Text("Тонкая контурная поверхность")
                 }
+                MakakaiExpressiveButton(
+                    text = "Проверить spring-нажатие · $clicks",
+                    onClick = { clicks++ },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
         item {
