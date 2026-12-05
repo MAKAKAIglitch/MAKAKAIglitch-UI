@@ -1,6 +1,7 @@
 package com.makakaiglitch.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
@@ -110,7 +111,7 @@ fun MakakaiSettingsCategoryTile(
     val haptic = rememberMakakaiHapticFeedback()
     Card(
         onClick = { haptic(); onClick() },
-        modifier = modifier.defaultMinSize(minHeight = 132.dp),
+        modifier = modifier.animateContentSize(spring(dampingRatio = 0.84f, stiffness = 420f)).defaultMinSize(minHeight = 132.dp),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = containerColor)
     ) {
@@ -164,6 +165,7 @@ fun MakakaiSettingsRow(
 
     Row(
         modifier = modifier
+            .animateContentSize(spring(dampingRatio = 0.86f, stiffness = 420f))
             .fillMaxWidth()
             .then(clickableModifier)
             .padding(horizontal = 16.dp, vertical = 13.dp),
