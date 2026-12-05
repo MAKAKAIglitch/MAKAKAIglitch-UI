@@ -69,3 +69,27 @@ MakakaiExpressiveNavigationBar(
 ```
 
 The Showcase also uses directional spring transitions between pages. Its motion setting switches those transitions off and returns navigation-icon scaling to its resting state.
+
+## Search and tactile feedback
+
+The settings search component uses a filled Material surface, a spring size response, a search keyboard action and a clear affordance. Query state stays in the host app:
+
+```kotlin
+MakakaiSettingsSearchBar(
+    query = query,
+    onQueryChange = { query = it },
+    placeholder = "Search"
+)
+```
+
+For a button with tactile press feedback:
+
+```kotlin
+MakakaiExpressiveButton(
+    text = "Continue",
+    onClick = onContinue,
+    animationsEnabled = motionEnabled
+)
+```
+
+The same `animationsEnabled` option is available on the expressive navigation bar, expressive button, press-scale primitive and animated-visibility helper. Keep motion preference in app state and pass it down to components that animate.
