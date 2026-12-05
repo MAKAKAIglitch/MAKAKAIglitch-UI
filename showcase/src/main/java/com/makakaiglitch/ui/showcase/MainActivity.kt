@@ -64,6 +64,8 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -84,6 +86,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.makakaiglitch.ui.components.rememberMakakaiHapticFeedback
 import com.makakaiglitch.ui.components.MakakaiButton
 import com.makakaiglitch.ui.components.MakakaiCard
@@ -128,6 +131,7 @@ private val destinations = listOf(
 private val navigationItems = destinations.map { MakakaiNavigationItem(it.title, it.icon) }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun ShowcaseApp() {
     val context = LocalContext.current
     val preferences = remember { context.getSharedPreferences("makakai-showcase", android.content.Context.MODE_PRIVATE) }
@@ -146,6 +150,7 @@ private fun ShowcaseApp() {
     var cornerRadius by rememberSaveable { mutableFloatStateOf(preferences.getFloat("corner_radius", 18f).coerceIn(4f, 32f)) }
     var motionEnabled by rememberSaveable { mutableStateOf(preferences.getBoolean("motion_enabled", true)) }
     var dynamicColor by rememberSaveable { mutableStateOf(preferences.getBoolean("dynamic_color", true)) }
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     MakakaiTheme(
         darkTheme = darkTheme,
@@ -154,6 +159,13 @@ private fun ShowcaseApp() {
         dynamicColor = dynamicColor
     ) {
         Scaffold(
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+            topBar = {
+                LargeTopAppBar(
+                    title = { Text(destinations[selectedPage].title) },
+                    scrollBehavior = scrollBehavior
+                )
+            },
             bottomBar = {
                 MakakaiExpressiveNavigationBar(
                     items = navigationItems,
@@ -606,6 +618,11 @@ private fun ThemesPage(
     onDynamicColorChange: (Boolean) -> Unit
 ) {
     val accentNames = listOf("Blue", "Violet", "Teal", "Red", "Rose", "Lime")
+    val animatedCornerRadius by animateFloatAsState(
+        targetValue = cornerRadius,
+        animationSpec = spring(dampingRatio = 1f, stiffness = 900f),
+        label = "theme-corner-radius"
+    )
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
@@ -645,11 +662,11 @@ private fun ThemesPage(
             MakakaiCard {
                 Text("Форма компонентов", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Общий радиус скругления: ${cornerRadius.toInt()} dp",
+                    "Общий радиус скругления: ${animatedCornerRadius.toInt()} dp",
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Slider(
-                    value = cornerRadius,
+                    value = animatedCornerRadius,
                     onValueChange = onCornerRadiusChange,
                     valueRange = 4f..32f
                 )
