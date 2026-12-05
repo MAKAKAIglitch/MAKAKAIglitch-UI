@@ -1,5 +1,6 @@
 package com.makakaiglitch.ui.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -78,7 +79,7 @@ fun MakakaiExpressiveCard(
     if (onClick != null) {
         Card(
             onClick = { haptic(); onClick() },
-            modifier = modifier,
+            modifier = modifier.animateContentSize(spring(dampingRatio = 0.84f, stiffness = 420f)),
             shape = shape,
             colors = colors,
             border = border,
@@ -91,7 +92,7 @@ fun MakakaiExpressiveCard(
         }
     } else {
         Card(
-            modifier = modifier,
+            modifier = modifier.animateContentSize(spring(dampingRatio = 0.84f, stiffness = 420f)),
             shape = shape,
             colors = colors,
             border = border,
