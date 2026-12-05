@@ -34,6 +34,7 @@ The Showcase application module is `:showcase`. The reusable library module is `
 - [Roadmap](docs/ROADMAP.md)
 - [Building](docs/BUILDING.md)
 - [Usage](docs/USAGE.md)
+- [GitHub Actions](docs/WORKFLOWS.md)
 - [Contributing](CONTRIBUTING.md)
 
 ## License
