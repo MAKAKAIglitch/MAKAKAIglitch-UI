@@ -33,6 +33,7 @@ The Showcase application module is `:showcase`. The reusable library module is `
 - [Design system](docs/DESIGN_SYSTEM.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Building](docs/BUILDING.md)
+- [Usage](docs/USAGE.md)
 - [Contributing](CONTRIBUTING.md)
 
 ## License
