@@ -14,6 +14,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -25,8 +26,9 @@ fun MakakaiButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
+    val haptic = rememberMakakaiHapticFeedback()
     Button(
-        onClick = onClick,
+        onClick = { haptic(); onClick() },
         modifier = modifier,
         enabled = enabled,
         shape = MaterialTheme.shapes.large,
@@ -80,6 +82,7 @@ fun MakakaiSwitchRow(
     modifier: Modifier = Modifier,
     description: String? = null
 ) {
+    val haptic = rememberMakakaiHapticFeedback()
     Row(
         modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -95,7 +98,7 @@ fun MakakaiSwitchRow(
                 )
             }
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(checked = checked, onCheckedChange = { haptic(); onCheckedChange(it) })
     }
 }
 
