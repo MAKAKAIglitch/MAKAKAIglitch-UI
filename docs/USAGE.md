@@ -43,3 +43,29 @@ fun ExampleScreen() {
 ```
 
 The current public API is an early 0.x foundation and may change. The library currently includes a theme entry point, a small set of branded components, and a central icon facade. Check the source before depending on an API in a production app.
+
+## Expressive surfaces and navigation
+
+Use the expressive card variants when a screen needs consistent, reusable surface treatments:
+
+```kotlin
+MakakaiExpressiveCard(variant = MakakaiCardVariant.Tonal) {
+    Text("Your content")
+}
+```
+
+The available variants are `Filled`, `Tonal`, `Elevated`, and `Outlined`. For bottom navigation, keep the selected destination in your app state and pass it to the component:
+
+```kotlin
+MakakaiExpressiveNavigationBar(
+    items = listOf(
+        MakakaiNavigationItem("Home", Icons.Filled.Home),
+        MakakaiNavigationItem("Settings", Icons.Filled.Settings)
+    ),
+    selectedIndex = selectedIndex,
+    onItemSelected = { selectedIndex = it },
+    animationsEnabled = true
+)
+```
+
+The Showcase also uses directional spring transitions between pages. Its motion setting switches those transitions off and returns navigation-icon scaling to its resting state.
