@@ -19,7 +19,7 @@ import com.makakaiglitch.ui.theme.MakakaiTheme
 
 @Composable
 fun App() {
-    MakakaiTheme(darkTheme = true) {
+    MakakaiTheme(darkTheme = true, dynamicColor = true) {
         // Your application content
     }
 }
@@ -112,3 +112,18 @@ if (sheetVisible) {
 ```
 
 The component uses the active theme's extra-large shape and surface colors. Keep the visibility flag in the screen that opens the sheet so dismissal and navigation remain predictable.
+
+## Dynamic system colors
+
+`MakakaiTheme` supports Android 12+ wallpaper-derived dynamic palettes. Dynamic colors are enabled by default and fall back to the library's light/dark palette on older Android versions:
+
+```kotlin
+MakakaiTheme(
+    darkTheme = isSystemInDarkTheme(),
+    dynamicColor = true
+) {
+    AppContent()
+}
+```
+
+Set `dynamicColor = false` when an app needs a fixed brand palette. A supplied `primaryColor` still overrides the primary accent while the remaining scheme follows the selected palette.
