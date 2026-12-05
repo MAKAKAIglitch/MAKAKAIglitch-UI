@@ -10,6 +10,7 @@ Use `com.makakaiglitch.ui.motion.MakakaiMotion` for consistent spring behavior:
 - `spatial<T>()` is the default spring for surfaces that resize or move.
 - `responsive<T>()` is a firmer spring for quick control feedback.
 - `expressive<T>()` is a softer spring for prominent expressive transitions.
+- `spec(animationsEnabled, animated)` switches to an immediate snap when the host app disables motion.
 
 Prefer these shared presets over component-specific spring constants.
 
@@ -50,7 +51,7 @@ The collapse fraction is applied directly rather than animated a second time. Th
 
 ## Expandable surfaces
 
-Cards, settings rows, and section content use `animateContentSize` with the shared spatial spring. Keep these transitions interruptible and avoid animating layout properties on every frame when a graphics-layer transform is sufficient.
+`MakakaiExpandableCard` provides a controlled expanded state with spring-based size and visibility transitions. Cards, settings rows, and section content use `animateContentSize` with the shared spatial spring. Components that expose `animationsEnabled` can use `MakakaiMotion.spec(...)` to switch to immediate state changes when the app's motion preference is disabled. Keep transitions interruptible and avoid animating layout properties on every frame when a graphics-layer transform is sufficient.
 
 ## Design constraints
 
