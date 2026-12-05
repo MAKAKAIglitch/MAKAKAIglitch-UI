@@ -93,3 +93,22 @@ MakakaiExpressiveButton(
 ```
 
 The same `animationsEnabled` option is available on the expressive navigation bar, expressive button, press-scale primitive and animated-visibility helper. Keep motion preference in app state and pass it down to components that animate.
+
+## Expressive modal bottom sheet
+
+The library provides a rounded Material 3 modal sheet. The host app controls when it is shown and owns the sheet state:
+
+```kotlin
+val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+if (sheetVisible) {
+    MakakaiExpressiveBottomSheet(
+        onDismissRequest = { sheetVisible = false },
+        sheetState = sheetState
+    ) {
+        Text("Sheet content")
+    }
+}
+```
+
+The component uses the active theme's extra-large shape and surface colors. Keep the visibility flag in the screen that opens the sheet so dismissal and navigation remain predictable.
