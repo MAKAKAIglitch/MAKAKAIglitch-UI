@@ -136,6 +136,7 @@ fun MakakaiSliderRow(
     )
     val interactionSource = remember { MutableInteractionSource() }
     val isDragging by interactionSource.collectIsDraggedAsState()
+    val displayedValue = if (isDragging) value else animatedValue
     Column(
         modifier = modifier.fillMaxWidth().animateContentSize(
             MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial())
@@ -147,7 +148,7 @@ fun MakakaiSliderRow(
         ) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(
-                animatedValue.toInt().toString(),
+                displayedValue.toInt().toString(),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
