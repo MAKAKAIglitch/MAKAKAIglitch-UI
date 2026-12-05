@@ -6,6 +6,7 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -68,7 +69,7 @@ fun MakakaiSettingsSearchBar(
             .fillMaxWidth()
             .animateContentSize(spring(dampingRatio = 0.82f, stiffness = 520f)),
         singleLine = true,
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = if (expanded) MaterialTheme.shapes.large else MaterialTheme.shapes.extraLarge,
         placeholder = { Text(placeholder) },
         leadingIcon = {
             Icon(Icons.Filled.Search, contentDescription = "Поиск")
@@ -211,11 +212,12 @@ fun MakakaiAnimatedVisibility(
 fun MakakaiPressScale(
     pressed: Boolean,
     modifier: Modifier = Modifier,
+    animationsEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.975f else 1f,
-        animationSpec = spring(dampingRatio = 0.68f, stiffness = 520f),
+        targetValue = if (animationsEnabled && pressed) 0.975f else 1f,
+        animationSpec = if (animationsEnabled) spring(dampingRatio = 0.68f, stiffness = 520f) else snap(),
         label = "makakai-press-scale"
     )
     Box(modifier = modifier.scale(scale)) {
