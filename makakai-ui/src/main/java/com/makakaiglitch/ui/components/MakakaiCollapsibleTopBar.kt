@@ -47,6 +47,7 @@ fun MakakaiCollapsibleTopBar(
     val currentHeight = lerp(expandedHeight, collapsedHeight, fraction)
     val titleScale = lerp(1.12f, 0.82f, fraction)
     val titleTranslationY = with(LocalDensity.current) { lerp(8.dp, 0.dp, fraction).toPx() }
+    val subtitleTranslationY = with(LocalDensity.current) { (-8).dp.toPx() * fraction }
 
     Row(
         modifier = modifier
@@ -96,7 +97,7 @@ fun MakakaiCollapsibleTopBar(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.graphicsLayer {
                             alpha = 1f - fraction
-                            translationY = -8f * fraction
+                            translationY = subtitleTranslationY
                         }
                     )
                 }
