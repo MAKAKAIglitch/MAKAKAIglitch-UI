@@ -1,6 +1,8 @@
 package com.makakaiglitch.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -191,13 +193,14 @@ fun MakakaiSettingsRow(
 fun MakakaiAnimatedVisibility(
     visible: Boolean,
     modifier: Modifier = Modifier,
+    animationsEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,
-        enter = fadeIn(spring()) + scaleIn(initialScale = 0.96f, animationSpec = spring()),
-        exit = fadeOut(spring()) + scaleOut(targetScale = 0.98f, animationSpec = spring())
+        enter = if (animationsEnabled) fadeIn(spring()) + scaleIn(initialScale = 0.96f, animationSpec = spring()) else EnterTransition.None,
+        exit = if (animationsEnabled) fadeOut(spring()) + scaleOut(targetScale = 0.98f, animationSpec = spring()) else ExitTransition.None
     ) {
         content()
     }
