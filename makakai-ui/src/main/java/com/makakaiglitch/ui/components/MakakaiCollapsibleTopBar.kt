@@ -45,7 +45,7 @@ fun MakakaiCollapsibleTopBar(
 ) {
     val fraction = collapseFraction.coerceIn(0f, 1f)
     val currentHeight = lerp(expandedHeight, collapsedHeight, fraction)
-    val titleScale = lerp(1.12f, 0.82f, fraction)
+    val titleScale = 1.12f + (0.82f - 1.12f) * fraction
     val titleTranslationY = with(LocalDensity.current) { lerp(8.dp, 0.dp, fraction).toPx() }
     val subtitleTranslationY = with(LocalDensity.current) { (-8).dp.toPx() * fraction }
 
