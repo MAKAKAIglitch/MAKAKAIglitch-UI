@@ -60,6 +60,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -94,6 +95,7 @@ import com.makakaiglitch.ui.components.MakakaiNavigationItem
 import com.makakaiglitch.ui.components.MakakaiExpressiveCard
 import com.makakaiglitch.ui.components.MakakaiCardVariant
 import com.makakaiglitch.ui.components.MakakaiExpressiveButton
+import com.makakaiglitch.ui.components.MakakaiExpressiveBottomSheet
 import com.makakaiglitch.ui.icons.MakakaiIcons
 import com.makakaiglitch.ui.theme.MakakaiTheme
 
@@ -678,6 +680,8 @@ private fun ColorSample(label: String, color: androidx.compose.ui.graphics.Color
 @Composable
 private fun MotionPage(enabled: Boolean) {
     var expanded by rememberSaveable { mutableStateOf(false) }
+    var sheetVisible by rememberSaveable { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scale by animateFloatAsState(
         targetValue = if (!enabled || expanded) 1f else 0.82f,
         animationSpec = if (enabled) spring(stiffness = 420f) else androidx.compose.animation.core.snap(),
@@ -726,6 +730,43 @@ private fun MotionPage(enabled: Boolean) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+        }
+        item {
+            MakakaiExpressiveCard(variant = MakakaiCardVariant.Tonal) {
+                Text("Bottom sheet", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Модальная панель с общей формой и цветами темы.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(12.dp))
+                MakakaiExpressiveButton(
+                    text = "Открыть панель",
+                    onClick = { sheetVisible = true },
+                    animationsEnabled = enabled,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+    }
+    if (sheetVisible) {
+        MakakaiExpressiveBottomSheet(
+            onDismissRequest = { sheetVisible = false },
+            sheetState = sheetState
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("Панель MAKAKAIglitch", style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    "Контент панели использует типографику, форму и цвета текущей темы.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                MakakaiButton(
+                    text = "Закрыть",
+                    onClick = { sheetVisible = false }
+                )
             }
         }
     }
