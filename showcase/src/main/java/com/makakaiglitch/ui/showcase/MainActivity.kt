@@ -2,6 +2,7 @@ package com.makakaiglitch.ui.showcase
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
@@ -72,6 +73,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -82,6 +84,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import com.makakaiglitch.ui.components.rememberMakakaiHapticFeedback
 import com.makakaiglitch.ui.components.MakakaiButton
 import com.makakaiglitch.ui.components.MakakaiCard
 import com.makakaiglitch.ui.components.MakakaiSectionTitle
@@ -129,7 +132,16 @@ private fun ShowcaseApp() {
     val context = LocalContext.current
     val preferences = remember { context.getSharedPreferences("makakai-showcase", android.content.Context.MODE_PRIVATE) }
     var darkTheme by rememberSaveable { mutableStateOf(preferences.getBoolean("dark_theme", true)) }
-    var selectedPage by rememberSaveable { mutableIntStateOf(0) }
+    val pageHistory = remember { mutableStateListOf(0) }
+    val selectedPage = pageHistory.last()
+    val performHaptic = rememberMakakaiHapticFeedback()
+    val navigateToPage: (Int) -> Unit = { destination ->
+        if (destination != pageHistory.last()) pageHistory.add(destination)
+    }
+    BackHandler(enabled = pageHistory.size > 1) {
+        performHaptic()
+        pageHistory.removeAt(pageHistory.lastIndex)
+    }
     var accentIndex by rememberSaveable { mutableIntStateOf(preferences.getInt("accent_index", 0).coerceIn(0, accentColors.lastIndex)) }
     var cornerRadius by rememberSaveable { mutableFloatStateOf(preferences.getFloat("corner_radius", 18f).coerceIn(4f, 32f)) }
     var motionEnabled by rememberSaveable { mutableStateOf(preferences.getBoolean("motion_enabled", true)) }
@@ -146,7 +158,7 @@ private fun ShowcaseApp() {
                 MakakaiExpressiveNavigationBar(
                     items = navigationItems,
                     selectedIndex = selectedPage,
-                    onItemSelected = { selectedPage = it },
+                    onItemSelected = navigateToPage,
                     animationsEnabled = motionEnabled
                 )
             }
@@ -177,7 +189,7 @@ private fun ShowcaseApp() {
                 modifier = Modifier.fillMaxSize().padding(innerPadding)
             ) { page ->
                 when (page) {
-                    0 -> HomePage(onOpenPage = { selectedPage = it }, animationsEnabled = motionEnabled)
+                    0 -> HomePage(onOpenPage = navigateToPage, animationsEnabled = motionEnabled)
                     1 -> ComponentsPage()
                     2 -> IconsPage()
                     3 -> ThemesPage(
