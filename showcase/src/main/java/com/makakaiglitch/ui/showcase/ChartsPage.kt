@@ -3,7 +3,6 @@ package com.makakaiglitch.ui.showcase
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -101,6 +100,18 @@ internal fun ChartsPage(animationsEnabled: Boolean) {
                     modifier = Modifier.fillMaxWidth().height(180.dp),
                     animationsEnabled = animationsEnabled
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    bars.forEach { entry ->
+                        Text(
+                            entry.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
         }
         item {
