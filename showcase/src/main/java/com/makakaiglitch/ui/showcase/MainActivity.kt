@@ -209,8 +209,7 @@ private fun ShowcaseApp() {
                     collapseFraction = if (collapseRangePx == 0f) 0f else collapseOffset / collapseRangePx,
                     expandedHeight = 112.dp,
                     collapsedHeight = 64.dp
-                    )
-                }
+                )
             },
             bottomBar = {
                 with(sharedTransitionScope) {
