@@ -455,7 +455,8 @@ private fun HomePage(onOpenPage: (Int) -> Unit, animationsEnabled: Boolean) {
                         title = "Theme editor",
                         description = "Палитра, форма и поведение интерфейса",
                         icon = MakakaiIcons.Palette,
-                        onClick = { onOpenPage(3) }
+                        onClick = { onOpenPage(3) },
+                        animationsEnabled = animationsEnabled
                     )
                 }
             }
@@ -680,15 +681,6 @@ private fun ThemesPage(
     onDynamicColorChange: (Boolean) -> Unit
 ) {
     val accentNames = listOf("Blue", "Violet", "Teal", "Red", "Rose", "Lime")
-    val animatedCornerRadius by animateFloatAsState(
-        targetValue = cornerRadius,
-        animationSpec = if (motionEnabled) {
-            spring(dampingRatio = 1f, stiffness = 900f)
-        } else {
-            snap()
-        },
-        label = "theme-corner-radius"
-    )
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
@@ -719,8 +711,8 @@ private fun ThemesPage(
                         }
                         AnimatedVisibility(
                             visible = accentIndex == index,
-                            enter = androidx.compose.animation.fadeIn(spring()) + scaleIn(spring()),
-                            exit = androidx.compose.animation.fadeOut(spring()) + scaleOut(spring())
+                            enter = if (motionEnabled) androidx.compose.animation.fadeIn(spring()) + scaleIn(spring()) else EnterTransition.None,
+                            exit = if (motionEnabled) androidx.compose.animation.fadeOut(spring()) + scaleOut(spring()) else ExitTransition.None
                         ) {
                             Text("Выбрано", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                         }
