@@ -125,11 +125,11 @@ private data class ShowcaseDestination(
 )
 
 private val destinations = listOf(
-    ShowcaseDestination("Главная", Icons.Filled.Home),
-    ShowcaseDestination("Компоненты", Icons.Filled.Widgets),
+    ShowcaseDestination("Главная", MakakaiIcons.Home),
+    ShowcaseDestination("Компоненты", MakakaiIcons.Widgets),
     ShowcaseDestination("Иконки", MakakaiIcons.IconCatalog),
-    ShowcaseDestination("Темы", Icons.Filled.Palette),
-    ShowcaseDestination("Анимации", Icons.Filled.AutoAwesome)
+    ShowcaseDestination("Темы", MakakaiIcons.Palette),
+    ShowcaseDestination("Анимации", MakakaiIcons.AutoAwesome)
 )
 
 private val navigationItems = destinations.map { MakakaiNavigationItem(it.title, it.icon) }
@@ -278,10 +278,10 @@ private fun HomePage(onOpenPage: (Int) -> Unit, animationsEnabled: Boolean) {
     var tapCount by rememberSaveable { mutableIntStateOf(0) }
 
     val categories = listOf(
-        Triple("Компоненты", "Кнопки, карточки и поля", Icons.Filled.Widgets),
-        Triple("Темы", "Цвета и оформление", Icons.Filled.Palette),
-        Triple("Иконки", "Каталог значков", Icons.Filled.AutoAwesome),
-        Triple("Анимации", "Движение и переходы", Icons.Filled.Star)
+        Triple("Компоненты", "Кнопки, карточки и поля", MakakaiIcons.Widgets),
+        Triple("Темы", "Цвета и оформление", MakakaiIcons.Palette),
+        Triple("Иконки", "Каталог значков", MakakaiIcons.AutoAwesome),
+        Triple("Анимации", "Движение и переходы", MakakaiIcons.Star)
     )
     val filteredCategories = categories.filter {
         it.first.contains(query, ignoreCase = true) ||
@@ -427,7 +427,7 @@ private fun HomePage(onOpenPage: (Int) -> Unit, animationsEnabled: Boolean) {
                     MakakaiSettingsRow(
                         title = "Motion playground",
                         description = "Пружины, масштабирование и появление контента",
-                        icon = Icons.Filled.AutoAwesome,
+                        icon = MakakaiIcons.AutoAwesome,
                         onClick = { onOpenPage(4) }
                     )
                     androidx.compose.material3.HorizontalDivider(
@@ -437,7 +437,7 @@ private fun HomePage(onOpenPage: (Int) -> Unit, animationsEnabled: Boolean) {
                     MakakaiSettingsRow(
                         title = "Theme editor",
                         description = "Палитра, форма и поведение интерфейса",
-                        icon = Icons.Filled.Palette,
+                        icon = MakakaiIcons.Palette,
                         onClick = { onOpenPage(3) }
                     )
                 }
@@ -556,31 +556,31 @@ private fun ComponentsPage() {
 private fun IconsPage() {
     var query by rememberSaveable { mutableStateOf("") }
     val icons = listOf(
-        "Add" to Icons.Filled.Add,
-        "ArrowBack" to Icons.Filled.ArrowBack,
-        "ArrowForward" to Icons.Filled.ArrowForward,
-        "Build" to Icons.Filled.Build,
-        "Check" to Icons.Filled.Check,
-        "Close" to Icons.Filled.Close,
-        "Delete" to Icons.Filled.Delete,
-        "Download" to Icons.Filled.Download,
-        "Edit" to Icons.Filled.Edit,
-        "Favorite" to Icons.Filled.Favorite,
+        "Add" to MakakaiIcons.Add,
+        "ArrowBack" to MakakaiIcons.ArrowBack,
+        "ArrowForward" to MakakaiIcons.ArrowForward,
+        "Build" to MakakaiIcons.Build,
+        "Check" to MakakaiIcons.Check,
+        "Close" to MakakaiIcons.Close,
+        "Delete" to MakakaiIcons.Delete,
+        "Download" to MakakaiIcons.Download,
+        "Edit" to MakakaiIcons.Edit,
+        "Favorite" to MakakaiIcons.Favorite,
         "Home" to MakakaiIcons.Home,
-        "Info" to Icons.Filled.Info,
-        "LocationOn" to Icons.Filled.LocationOn,
-        "Menu" to Icons.Filled.Menu,
-        "MoreVert" to Icons.Filled.MoreVert,
-        "Notifications" to Icons.Filled.Notifications,
+        "Info" to MakakaiIcons.Info,
+        "LocationOn" to MakakaiIcons.LocationOn,
+        "Menu" to MakakaiIcons.Menu,
+        "MoreVert" to MakakaiIcons.MoreVert,
+        "Notifications" to MakakaiIcons.Notifications,
         "Palette" to MakakaiIcons.Themes,
-        "Search" to Icons.Filled.Search,
-        "Settings" to Icons.Filled.Settings,
-        "Share" to Icons.Filled.Share,
-        "Star" to Icons.Filled.Star,
-        "Visibility" to Icons.Filled.Visibility,
+        "Search" to MakakaiIcons.Search,
+        "Settings" to MakakaiIcons.Settings,
+        "Share" to MakakaiIcons.Share,
+        "Star" to MakakaiIcons.Star,
+        "Visibility" to MakakaiIcons.Visibility,
         "Widgets" to MakakaiIcons.Components,
-        "Wifi" to Icons.Filled.Wifi,
-        "Warning" to Icons.Filled.Warning,
+        "Wifi" to MakakaiIcons.Wifi,
+        "Warning" to MakakaiIcons.Warning,
         "Motion" to MakakaiIcons.Motion,
         "DarkMode" to MakakaiIcons.DarkMode
     )
@@ -598,7 +598,7 @@ private fun IconsPage() {
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Найти иконку") },
-                leadingIcon = { androidx.compose.material3.Icon(Icons.Filled.Search, contentDescription = null) },
+                leadingIcon = { androidx.compose.material3.Icon(MakakaiIcons.Search, contentDescription = null) },
                 singleLine = true
             )
         }
