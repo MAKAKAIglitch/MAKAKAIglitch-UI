@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.BottomSheetDefaults
@@ -196,7 +197,7 @@ data class MakakaiNavigationItem(
 
 /**
  * Material 3 navigation bar with a spring response on the active icon.
- * Its 75%-opaque surface gives the bar a restrained matte-acrylic appearance.
+ * The accent-tinted 75%-opaque surface provides a matte acrylic appearance.
  * Selection and navigation state remain owned by the host application.
  */
 @Composable
@@ -208,9 +209,12 @@ fun MakakaiExpressiveNavigationBar(
     animationsEnabled: Boolean = true
 ) {
     val haptic = rememberMakakaiHapticFeedback()
+    val accentColor = MaterialTheme.colorScheme.primary
+    val foregroundColor = MaterialTheme.colorScheme.onPrimary
     NavigationBar(
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f),
+        containerColor = accentColor.copy(alpha = 0.75f),
+        contentColor = foregroundColor,
         tonalElevation = 0.dp
     ) {
         items.forEachIndexed { index, item ->
@@ -234,7 +238,14 @@ fun MakakaiExpressiveNavigationBar(
                         modifier = Modifier.scale(iconScale.value)
                     )
                 },
-                label = { Text(item.label) }
+                label = { Text(item.label) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = foregroundColor,
+                    selectedTextColor = foregroundColor,
+                    unselectedIconColor = foregroundColor.copy(alpha = 0.76f),
+                    unselectedTextColor = foregroundColor.copy(alpha = 0.76f),
+                    indicatorColor = foregroundColor.copy(alpha = 0.16f)
+                )
             )
         }
     }
