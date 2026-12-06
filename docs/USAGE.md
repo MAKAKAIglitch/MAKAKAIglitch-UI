@@ -127,3 +127,23 @@ MakakaiTheme(
 ```
 
 Set `dynamicColor = false` when an app needs a fixed brand palette. A supplied `primaryColor` still overrides the primary accent while the remaining scheme follows the selected palette.
+
+
+## Layered acrylic surfaces
+
+`MakakaiAcrylicSurface` draws a translucent theme-color layer and a second tint layer. Its defaults use 75% accent color and a 20% `onPrimary` tint. The collapsible top bar and expressive bottom navigation use this treatment automatically.
+
+For a custom surface:
+
+```kotlin
+MakakaiAcrylicSurface(
+    color = MaterialTheme.colorScheme.primary,
+    tint = MaterialTheme.colorScheme.onPrimary,
+    colorAlpha = 0.75f,
+    tintAlpha = 0.20f
+) {
+    Text("Acrylic content")
+}
+```
+
+This is a lightweight layered-transparency treatment. It does not capture or blur the pixels behind the surface; a true backdrop blur is a separate rendering feature.
