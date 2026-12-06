@@ -5,7 +5,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,7 +23,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.MaterialTheme
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -78,6 +76,7 @@ fun MakakaiLineChart(
     var internalSelection by remember(points) { mutableIntStateOf(-1) }
     val activeIndex = selectedIndex ?: internalSelection
     val density = LocalDensity.current
+    val surfaceColor = MaterialTheme.colorScheme.surface
     val lineWidth = with(density) { 3.dp.toPx() }
     val dotRadius = with(density) { 4.dp.toPx() }
 
@@ -156,7 +155,7 @@ fun MakakaiLineChart(
             val point = coords[activeIndex]
             drawCircle(lineColor.copy(alpha = 0.18f), radius = dotRadius * 2.8f, center = point)
             drawCircle(lineColor, radius = dotRadius, center = point)
-            drawCircle(MaterialTheme.colorScheme.surface, radius = dotRadius * 0.42f, center = point)
+            drawCircle(surfaceColor, radius = dotRadius * 0.42f, center = point)
         }
     }
 }
@@ -219,6 +218,7 @@ fun MakakaiDonutChart(
 ) {
     val reveal = rememberChartReveal(entries, animationsEnabled)
     val density = LocalDensity.current
+    val fallbackColor = MaterialTheme.colorScheme.primary
     val stroke = with(density) { strokeWidth.toPx() }
     Canvas(modifier = modifier) {
         if (entries.isEmpty()) return@Canvas
@@ -242,7 +242,7 @@ fun MakakaiDonutChart(
             val sweep = 360f * entry.value.coerceAtLeast(0f) / total * reveal
             if (sweep > 0f) {
                 drawArc(
-                    color = entry.color ?: colors[index % colors.size],
+                    color = entry.color ?: colors.getOrNull(index) ?: fallbackColor,
                     startAngle = startAngle,
                     sweepAngle = sweep,
                     useCenter = false,
