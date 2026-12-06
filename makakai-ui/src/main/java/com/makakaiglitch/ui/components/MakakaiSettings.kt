@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -121,7 +122,7 @@ fun MakakaiSettingsCategoryTile(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
-        targetValue = if (pressed) 0.975f else 1f,
+        targetValue = if (animationsEnabled && pressed) 0.975f else 1f,
         animationSpec = if (animationsEnabled) {
             spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium)
         } else {
@@ -185,7 +186,7 @@ fun MakakaiSettingsRow(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
-        targetValue = if (pressed && enabled) 0.985f else 1f,
+        targetValue = if (animationsEnabled && pressed && enabled) 0.985f else 1f,
         animationSpec = if (animationsEnabled) {
             spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium)
         } else {
@@ -196,7 +197,7 @@ fun MakakaiSettingsRow(
     val clickableModifier = if (onClick != null && checked == null) {
         Modifier.clickable(
             interactionSource = interactionSource,
-            indication = null,
+            indication = LocalIndication.current,
             enabled = enabled,
             role = Role.Button,
             onClick = { haptic(); onClick() }
