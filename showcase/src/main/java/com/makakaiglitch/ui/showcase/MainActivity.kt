@@ -526,7 +526,11 @@ private fun ComponentsPage(animationsEnabled: Boolean) {
                 Spacer(Modifier.height(10.dp))
                 MakakaiButton(text = "Основная кнопка · $clicks", onClick = { clicks++ }, animationsEnabled = animationsEnabled)
                 Spacer(Modifier.height(8.dp))
-                Button(onClick = { clicks = 0 }) { Text("Сбросить счётчик") }
+                MakakaiButton(
+                    text = "Сбросить счётчик",
+                    onClick = { clicks = 0 },
+                    animationsEnabled = animationsEnabled
+                )
             }
         }
         item {
