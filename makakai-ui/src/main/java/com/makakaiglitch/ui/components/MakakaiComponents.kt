@@ -1,7 +1,7 @@
 package com.makakaiglitch.ui.components
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -19,6 +19,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -126,17 +127,27 @@ fun MakakaiSliderRow(
     modifier: Modifier = Modifier,
     animationsEnabled: Boolean = true
 ) {
-    val animatedValue by animateFloatAsState(
-        targetValue = value,
-        animationSpec = MakakaiMotion.spec(
-            animationsEnabled,
-            spring(dampingRatio = 1f, stiffness = 900f)
-        ),
-        label = "makakai-slider-value"
-    )
     val interactionSource = remember { MutableInteractionSource() }
     val isDragging by interactionSource.collectIsDraggedAsState()
-    val displayedValue = if (isDragging) value else animatedValue
+    val animatedValue = remember { Animatable(value) }
+
+    LaunchedEffect(value, isDragging, animationsEnabled) {
+        if (isDragging || !animationsEnabled) {
+            // Keep the animation state synchronized with the finger while dragging.
+            animatedValue.snapTo(value)
+        } else {
+            // Animate external/programmatic changes from the last committed position.
+            animatedValue.animateTo(
+                targetValue = value,
+                animationSpec = MakakaiMotion.spec(
+                    true,
+                    spring(dampingRatio = 1f, stiffness = 900f)
+                )
+            )
+        }
+    }
+
+    val displayedValue = if (isDragging) value else animatedValue.value
     Column(
         modifier = modifier.fillMaxWidth().animateContentSize(
             MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial())
@@ -154,7 +165,7 @@ fun MakakaiSliderRow(
             )
         }
         Slider(
-            value = if (isDragging) value else animatedValue,
+            value = if (isDragging) value else animatedValue.value,
             onValueChange = onValueChange,
             valueRange = valueRange,
             interactionSource = interactionSource
