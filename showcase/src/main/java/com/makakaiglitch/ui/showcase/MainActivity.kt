@@ -5,6 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -194,7 +197,9 @@ private fun ShowcaseApp() {
         cornerRadius = animatedCornerRadius.dp,
         dynamicColor = dynamicColor
     ) {
-        Scaffold(
+        SharedTransitionLayout {
+            val sharedTransitionScope = this
+            Scaffold(
             modifier = Modifier.nestedScroll(collapseConnection),
             topBar = {
                 MakakaiCollapsibleTopBar(
@@ -240,9 +245,9 @@ private fun ShowcaseApp() {
                 modifier = Modifier.fillMaxSize().padding(innerPadding)
             ) { page ->
                 when (page) {
-                    0 -> HomePage(onOpenPage = navigateToPage, animationsEnabled = motionEnabled)
-                    1 -> ComponentsPage(motionEnabled)
-                    2 -> IconsPage(motionEnabled)
+                    0 -> HomePage(onOpenPage = navigateToPage, animationsEnabled = motionEnabled, sharedTransitionScope = sharedTransitionScope, animatedVisibilityScope = this)
+                    1 -> ComponentsPage(motionEnabled, sharedTransitionScope, this)
+                    2 -> IconsPage(motionEnabled, sharedTransitionScope, this)
                     3 -> ThemesPage(
                         darkTheme = darkTheme,
                         onDarkThemeChange = {
@@ -265,14 +270,17 @@ private fun ShowcaseApp() {
                             preferences.edit().putBoolean("motion_enabled", it).apply()
                         },
                         dynamicColor = dynamicColor,
+                        sharedTransitionScope = sharedTransitionScope,
+                        animatedVisibilityScope = this,
                         onDynamicColorChange = {
                             dynamicColor = it
                             preferences.edit().putBoolean("dynamic_color", it).apply()
                         }
                     )
-                    else -> MotionPage(enabled = motionEnabled)
+                    else -> MotionPage(enabled = motionEnabled, sharedTransitionScope = sharedTransitionScope, animatedVisibilityScope = this)
                 }
             }
+        }
         }
     }
 }
@@ -287,7 +295,12 @@ private val accentColors = listOf(
 )
 
 @Composable
-private fun HomePage(onOpenPage: (Int) -> Unit, animationsEnabled: Boolean) {
+private fun HomePage(
+    onOpenPage: (Int) -> Unit,
+    animationsEnabled: Boolean,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope
+) {
     var query by rememberSaveable { mutableStateOf("") }
     var tapCount by rememberSaveable { mutableIntStateOf(0) }
 
@@ -395,22 +408,28 @@ private fun HomePage(onOpenPage: (Int) -> Unit, animationsEnabled: Boolean) {
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 pair.forEach { (title, subtitle, icon) ->
-                                    MakakaiSettingsCategoryTile(
-                                        title = title,
-                                        subtitle = subtitle,
-                                        icon = icon,
-                                        modifier = Modifier.weight(1f),
-                                        animationsEnabled = animationsEnabled,
-                                        onClick = {
-                                            val destination = when (title) {
-                                                "Компоненты" -> 1
-                                                "Темы" -> 3
-                                                "Иконки" -> 2
-                                                else -> 4
-                                            }
-                                            onOpenPage(destination)
-                                        }
-                                    )
+                                    val destination = when (title) {
+                                        "Компоненты" -> 1
+                                        "Темы" -> 3
+                                        "Иконки" -> 2
+                                        else -> 4
+                                    }
+                                    with(sharedTransitionScope) {
+                                        MakakaiSettingsCategoryTile(
+                                            title = title,
+                                            subtitle = subtitle,
+                                            icon = icon,
+                                            modifier = Modifier.weight(1f).sharedBounds(
+                                                rememberSharedContentState(key = "destination-$destination"),
+                                                animatedVisibilityScope = animatedVisibilityScope,
+                                                enter = fadeIn(spring(dampingRatio = 0.82f)),
+                                                exit = fadeOut(tween(120)),
+                                                resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds()
+                                            ),
+                                            animationsEnabled = animationsEnabled,
+                                            onClick = { onOpenPage(destination) }
+                                        )
+                                    }
                                 }
                                 if (pair.size == 1) Spacer(Modifier.weight(1f))
                             }
@@ -479,7 +498,55 @@ private fun HomePage(onOpenPage: (Int) -> Unit, animationsEnabled: Boolean) {
 }
 
 @Composable
-private fun ComponentsPage(animationsEnabled: Boolean) {
+private fun DestinationHeader(
+    destination: Int,
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope
+) {
+    with(sharedTransitionScope) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .sharedBounds(
+                    rememberSharedContentState(key = "destination-$destination"),
+                    animatedVisibilityScope = animatedVisibilityScope,
+                    enter = fadeIn(spring(dampingRatio = 0.82f)),
+                    exit = fadeOut(tween(120)),
+                    resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds()
+                ),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.10f)
+                ) {
+                    androidx.compose.material3.Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(12.dp).size(28.dp)
+                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ComponentsPage(animationsEnabled: Boolean, sharedTransitionScope: SharedTransitionScope, animatedVisibilityScope: AnimatedVisibilityScope) {
     var enabled by rememberSaveable { mutableStateOf(true) }
     var checked by rememberSaveable { mutableStateOf(true) }
     var sliderValue by rememberSaveable { mutableFloatStateOf(42f) }
@@ -491,6 +558,7 @@ private fun ComponentsPage(animationsEnabled: Boolean) {
         contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item { DestinationHeader(1, "Компоненты", "Кнопки, карточки и поля", MakakaiIcons.Widgets, sharedTransitionScope, animatedVisibilityScope) }
         item { MakakaiSectionTitle("Компоненты", subtitle = "Интерактивные элементы библиотеки") }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -578,7 +646,7 @@ private fun ComponentsPage(animationsEnabled: Boolean) {
 }
 
 @Composable
-private fun IconsPage(animationsEnabled: Boolean) {
+private fun IconsPage(animationsEnabled: Boolean, sharedTransitionScope: SharedTransitionScope, animatedVisibilityScope: AnimatedVisibilityScope) {
     var query by rememberSaveable { mutableStateOf("") }
     val icons = listOf(
         "Add" to MakakaiIcons.Add,
@@ -616,6 +684,7 @@ private fun IconsPage(animationsEnabled: Boolean) {
         contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        item { DestinationHeader(2, "Иконки", "Каталог значков", MakakaiIcons.IconCatalog, sharedTransitionScope, animatedVisibilityScope) }
         item { MakakaiSectionTitle("Иконки", subtitle = "${icons.size} значков · поиск по названию") }
         item {
             OutlinedTextField(
@@ -682,6 +751,8 @@ private fun ThemesPage(
     cornerRadius: Float,
     onCornerRadiusChange: (Float) -> Unit,
     motionEnabled: Boolean,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
     onMotionChange: (Boolean) -> Unit,
     dynamicColor: Boolean,
     onDynamicColorChange: (Boolean) -> Unit
@@ -692,6 +763,7 @@ private fun ThemesPage(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        item { DestinationHeader(3, "Темы", "Цвета и оформление", MakakaiIcons.Palette, sharedTransitionScope, animatedVisibilityScope) }
         item { MakakaiSectionTitle("Редактор темы", subtitle = "Изменения применяются сразу и сохраняются на устройстве") }
         item {
             MakakaiCard(animationsEnabled = motionEnabled) {
@@ -811,7 +883,7 @@ private fun ColorSample(label: String, color: androidx.compose.ui.graphics.Color
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MotionPage(enabled: Boolean) {
+private fun MotionPage(enabled: Boolean, sharedTransitionScope: SharedTransitionScope, animatedVisibilityScope: AnimatedVisibilityScope) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var sheetVisible by rememberSaveable { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -826,6 +898,7 @@ private fun MotionPage(enabled: Boolean) {
         contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        item { DestinationHeader(4, "Анимации", "Движение и переходы", MakakaiIcons.AutoAwesome, sharedTransitionScope, animatedVisibilityScope) }
         item { MakakaiSectionTitle("Анимации", subtitle = "Небольшие переходы, которые объясняют изменение состояния") }
         item {
             MakakaiCard(animationsEnabled = enabled) {
