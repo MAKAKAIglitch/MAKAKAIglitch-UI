@@ -122,7 +122,6 @@ fun MakakaiExpressiveCard(
                 modifier = Modifier.fillMaxWidth().padding(contentPadding),
                 content = content
             )
-            }
         }
     }
 }
@@ -212,6 +211,7 @@ fun MakakaiExpressiveNavigationBar(
     val haptic = rememberMakakaiHapticFeedback()
     val accentColor = MaterialTheme.colorScheme.primary
     val foregroundColor = MaterialTheme.colorScheme.onPrimary
+
     MakakaiAcrylicSurface(
         modifier = modifier,
         color = accentColor,
@@ -224,35 +224,36 @@ fun MakakaiExpressiveNavigationBar(
             tonalElevation = 0.dp
         ) {
             items.forEachIndexed { index, item ->
-            val selected = selectedIndex == index
-            val iconScale = animateFloatAsState(
-                targetValue = if (animationsEnabled && selected) 1.12f else 1f,
-                animationSpec = if (animationsEnabled) {
-                    spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)
-                } else {
-                    snap()
-                },
-                label = "makakai-navigation-icon-$index"
-            )
-            NavigationBarItem(
-                selected = selected,
-                onClick = { haptic(); onItemSelected(index) },
-                icon = {
-                    Icon(
-                        imageVector = item.icon,
-                        contentDescription = item.label,
-                        modifier = Modifier.scale(iconScale.value)
-                    )
-                },
-                label = { Text(item.label) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = foregroundColor,
-                    selectedTextColor = foregroundColor,
-                    unselectedIconColor = foregroundColor.copy(alpha = 0.76f),
-                    unselectedTextColor = foregroundColor.copy(alpha = 0.76f),
-                    indicatorColor = foregroundColor.copy(alpha = 0.16f)
+                val selected = selectedIndex == index
+                val iconScale = animateFloatAsState(
+                    targetValue = if (animationsEnabled && selected) 1.12f else 1f,
+                    animationSpec = if (animationsEnabled) {
+                        spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)
+                    } else {
+                        snap()
+                    },
+                    label = "makakai-navigation-icon-$index"
                 )
-            )
+                NavigationBarItem(
+                    selected = selected,
+                    onClick = { haptic(); onItemSelected(index) },
+                    icon = {
+                        Icon(
+                            imageVector = item.icon,
+                            contentDescription = item.label,
+                            modifier = Modifier.scale(iconScale.value)
+                        )
+                    },
+                    label = { Text(item.label) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = foregroundColor,
+                        selectedTextColor = foregroundColor,
+                        unselectedIconColor = foregroundColor.copy(alpha = 0.76f),
+                        unselectedTextColor = foregroundColor.copy(alpha = 0.76f),
+                        indicatorColor = foregroundColor.copy(alpha = 0.16f)
+                    )
+                )
+            }
         }
     }
 }
