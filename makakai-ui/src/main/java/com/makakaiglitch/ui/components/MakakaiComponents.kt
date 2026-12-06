@@ -2,9 +2,13 @@ package com.makakaiglitch.ui.components
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.unit.dp
 import com.makakaiglitch.ui.motion.MakakaiMotion
 
@@ -32,13 +37,26 @@ fun MakakaiButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    animationsEnabled: Boolean = true
 ) {
     val haptic = rememberMakakaiHapticFeedback()
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (animationsEnabled && enabled && pressed) 0.96f else 1f,
+        animationSpec = if (animationsEnabled) {
+            spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMedium)
+        } else {
+            snap()
+        },
+        label = "makakai-button-press"
+    )
     Button(
         onClick = { haptic(); onClick() },
-        modifier = modifier,
+        modifier = modifier.scale(scale),
         enabled = enabled,
+        interactionSource = interactionSource,
         shape = MaterialTheme.shapes.large,
         contentPadding = ButtonDefaults.ContentPadding
     ) {
@@ -96,11 +114,15 @@ fun MakakaiSwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    description: String? = null
+    description: String? = null,
+    animationsEnabled: Boolean = true
 ) {
     val haptic = rememberMakakaiHapticFeedback()
     Row(
-        modifier = modifier.fillMaxWidth().padding(vertical = 8.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial()))
+            .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
