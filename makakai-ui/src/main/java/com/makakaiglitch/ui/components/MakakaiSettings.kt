@@ -5,6 +5,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
@@ -13,6 +14,8 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +41,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -79,7 +83,11 @@ fun MakakaiSettingsSearchBar(
             Icon(Icons.Filled.Search, contentDescription = "Поиск")
         },
         trailingIcon = {
-            if (query.isNotEmpty()) {
+            AnimatedVisibility(
+                visible = query.isNotEmpty(),
+                enter = fadeIn(spring()) + scaleIn(spring()),
+                exit = fadeOut(spring()) + scaleOut(spring())
+            ) {
                 IconButton(onClick = { onQueryChange("") }) {
                     Icon(Icons.Filled.Clear, contentDescription = "Очистить поиск")
                 }
@@ -109,9 +117,20 @@ fun MakakaiSettingsCategoryTile(
     iconTint: Color = MaterialTheme.colorScheme.primary
 ) {
     val haptic = rememberMakakaiHapticFeedback()
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.975f else 1f,
+        animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
+        label = "settings-category-press"
+    )
     Card(
         onClick = { haptic(); onClick() },
-        modifier = modifier.animateContentSize(MakakaiMotion.spatial()).defaultMinSize(minHeight = 132.dp),
+        interactionSource = interactionSource,
+        modifier = modifier
+            .scale(pressScale)
+            .animateContentSize(MakakaiMotion.spatial())
+            .defaultMinSize(minHeight = 132.dp),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = containerColor)
     ) {
@@ -157,14 +176,28 @@ fun MakakaiSettingsRow(
     enabled: Boolean = true
 ) {
     val haptic = rememberMakakaiHapticFeedback()
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed && enabled) 0.985f else 1f,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium),
+        label = "settings-row-press"
+    )
     val clickableModifier = if (onClick != null && checked == null) {
-        Modifier.clickable(enabled = enabled, role = Role.Button, onClick = { haptic(); onClick() })
+        Modifier.clickable(
+            interactionSource = interactionSource,
+            indication = null,
+            enabled = enabled,
+            role = Role.Button,
+            onClick = { haptic(); onClick() }
+        )
     } else {
         Modifier
     }
 
     Row(
         modifier = modifier
+            .scale(if (onClick != null && checked == null) pressScale else 1f)
             .animateContentSize(MakakaiMotion.spatial())
             .fillMaxWidth()
             .then(clickableModifier)
