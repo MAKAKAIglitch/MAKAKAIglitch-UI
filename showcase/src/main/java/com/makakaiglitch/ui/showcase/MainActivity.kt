@@ -402,6 +402,7 @@ private fun HomePage(onOpenPage: (Int) -> Unit, animationsEnabled: Boolean) {
                                         subtitle = subtitle,
                                         icon = icon,
                                         modifier = Modifier.weight(1f),
+                                        animationsEnabled = animationsEnabled,
                                         onClick = {
                                             val destination = when (title) {
                                                 "Компоненты" -> 1
@@ -534,7 +535,7 @@ private fun ComponentsPage(animationsEnabled: Boolean) {
             }
         }
         item {
-            MakakaiCard {
+            MakakaiCard(animationsEnabled = animationsEnabled) {
                 Text("Переключатели", style = MaterialTheme.typography.titleMedium)
                 MakakaiSwitchRow(
                     title = "Демонстрационный режим",
@@ -550,7 +551,7 @@ private fun ComponentsPage(animationsEnabled: Boolean) {
             }
         }
         item {
-            MakakaiCard {
+            MakakaiCard(animationsEnabled = animationsEnabled) {
                 Text("Поле ввода", style = MaterialTheme.typography.titleMedium)
                 OutlinedTextField(
                     value = input,
@@ -695,7 +696,7 @@ private fun ThemesPage(
     ) {
         item { MakakaiSectionTitle("Редактор темы", subtitle = "Изменения применяются сразу и сохраняются на устройстве") }
         item {
-            MakakaiCard {
+            MakakaiCard(animationsEnabled = motionEnabled) {
                 Text("Цвет акцента", style = MaterialTheme.typography.titleMedium)
                 Text(
                     "Выбери фирменный цвет для кнопок и активных элементов.",
@@ -704,8 +705,21 @@ private fun ThemesPage(
                 )
                 Spacer(Modifier.height(10.dp))
                 accentNames.forEachIndexed { index, name ->
+                    val selected = accentIndex == index
+                    val selectionScale by animateFloatAsState(
+                        targetValue = if (motionEnabled && selected) 1.015f else 1f,
+                        animationSpec = if (motionEnabled) spring(dampingRatio = 0.82f) else snap(),
+                        label = "accent-option-$index"
+                    )
                     Row(
-                        modifier = Modifier.fillMaxWidth().clickable { onAccentChange(index) }.padding(vertical = 5.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer {
+                                scaleX = selectionScale
+                                scaleY = selectionScale
+                            }
+                            .clickable { onAccentChange(index) }
+                            .padding(vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -728,7 +742,7 @@ private fun ThemesPage(
             }
         }
         item {
-            MakakaiCard {
+            MakakaiCard(animationsEnabled = motionEnabled) {
                 Text("Форма компонентов", style = MaterialTheme.typography.titleMedium)
                 MakakaiSliderRow(
                     title = "Общий радиус скругления",
@@ -744,7 +758,7 @@ private fun ThemesPage(
             }
         }
         item {
-            MakakaiCard {
+            MakakaiCard(animationsEnabled = motionEnabled) {
                 Text("Поведение", style = MaterialTheme.typography.titleMedium)
                 MakakaiSwitchRow(
                     title = "Тёмная тема",
@@ -770,7 +784,7 @@ private fun ThemesPage(
             }
         }
         item {
-            MakakaiCard {
+            MakakaiCard(animationsEnabled = motionEnabled) {
                 Text("Предпросмотр", style = MaterialTheme.typography.titleMedium)
                 Text("Так будут выглядеть компоненты с текущими настройками.")
                 Spacer(Modifier.height(10.dp))
