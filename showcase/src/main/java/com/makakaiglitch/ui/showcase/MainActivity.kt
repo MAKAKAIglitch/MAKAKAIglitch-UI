@@ -419,6 +419,7 @@ private fun HomePage(
                                         "Компоненты" -> 1
                                         "Темы" -> 3
                                         "Иконки" -> 2
+                                        "Графики" -> 5
                                         else -> 4
                                     }
                                     with(sharedTransitionScope) {
