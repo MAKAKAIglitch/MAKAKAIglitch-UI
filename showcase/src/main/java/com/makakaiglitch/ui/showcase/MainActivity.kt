@@ -215,12 +215,15 @@ private fun ShowcaseApp() {
                 }
             },
             bottomBar = {
-                MakakaiExpressiveNavigationBar(
-                    items = navigationItems,
-                    selectedIndex = selectedPage,
-                    onItemSelected = navigateToPage,
-                    animationsEnabled = motionEnabled
-                )
+                with(sharedTransitionScope) {
+                    MakakaiExpressiveNavigationBar(
+                        modifier = Modifier.renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f),
+                        items = navigationItems,
+                        selectedIndex = selectedPage,
+                        onItemSelected = navigateToPage,
+                        animationsEnabled = motionEnabled
+                    )
+                }
             }
         ) { innerPadding ->
             AnimatedContent(
