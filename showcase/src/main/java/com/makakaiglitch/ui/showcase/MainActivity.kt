@@ -5,6 +5,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -13,6 +16,8 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.tween
@@ -161,9 +166,18 @@ private fun ShowcaseApp() {
         animationSpec = if (motionEnabled) {
             spring(stiffness = Spring.StiffnessMediumLow)
         } else {
-            tween(durationMillis = 0)
+            snap()
         },
         label = "showcaseCornerRadius"
+    )
+    val animatedAccentColor by animateColorAsState(
+        targetValue = accentColors[accentIndex],
+        animationSpec = if (motionEnabled) {
+            spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)
+        } else {
+            snap()
+        },
+        label = "showcaseAccentColor"
     )
     val collapseRangePx = with(LocalDensity.current) { 48.dp.toPx() }
     var collapseOffset by remember { mutableFloatStateOf(0f) }
@@ -178,7 +192,7 @@ private fun ShowcaseApp() {
 
     MakakaiTheme(
         darkTheme = darkTheme,
-        primaryColor = accentColors[accentIndex],
+        primaryColor = animatedAccentColor,
         cornerRadius = animatedCornerRadius.dp,
         dynamicColor = dynamicColor
     ) {
@@ -657,7 +671,11 @@ private fun ThemesPage(
     val accentNames = listOf("Blue", "Violet", "Teal", "Red", "Rose", "Lime")
     val animatedCornerRadius by animateFloatAsState(
         targetValue = cornerRadius,
-        animationSpec = spring(dampingRatio = 1f, stiffness = 900f),
+        animationSpec = if (motionEnabled) {
+            spring(dampingRatio = 1f, stiffness = 900f)
+        } else {
+            snap()
+        },
         label = "theme-corner-radius"
     )
     LazyColumn(
@@ -688,7 +706,11 @@ private fun ThemesPage(
                             ) { }
                             Text(name)
                         }
-                        if (accentIndex == index) {
+                        AnimatedVisibility(
+                            visible = accentIndex == index,
+                            enter = androidx.compose.animation.fadeIn(spring()) + scaleIn(spring()),
+                            exit = androidx.compose.animation.fadeOut(spring()) + scaleOut(spring())
+                        ) {
                             Text("Выбрано", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
                         }
                     }
