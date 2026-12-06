@@ -197,7 +197,8 @@ data class MakakaiNavigationItem(
 
 /**
  * Material 3 navigation bar with a spring response on the active icon.
- * The accent color and translucent tint are drawn as separate acrylic layers.
+ * Its layered acrylic background uses theme surface roles, while selection
+ * uses the secondary container and foreground roles from the active scheme.
  * Selection and navigation state remain owned by the host application.
  */
 @Composable
