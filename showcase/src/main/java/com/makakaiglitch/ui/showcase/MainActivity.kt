@@ -203,13 +203,16 @@ private fun ShowcaseApp() {
             Scaffold(
             modifier = Modifier.nestedScroll(collapseConnection),
             topBar = {
-                MakakaiCollapsibleTopBar(
+                with(sharedTransitionScope) {
+                    MakakaiCollapsibleTopBar(
+                    modifier = Modifier.renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f),
                     title = destinations[selectedPage].title,
                     subtitle = "MAKAKAIglitch UI",
                     collapseFraction = if (collapseRangePx == 0f) 0f else collapseOffset / collapseRangePx,
                     expandedHeight = 112.dp,
                     collapsedHeight = 64.dp
-                )
+                    )
+                }
             },
             bottomBar = {
                 MakakaiExpressiveNavigationBar(
