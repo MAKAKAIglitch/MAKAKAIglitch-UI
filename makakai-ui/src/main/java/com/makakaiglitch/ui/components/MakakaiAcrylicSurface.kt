@@ -18,9 +18,9 @@ import androidx.compose.material3.LocalContentColor
 @Composable
 fun MakakaiAcrylicSurface(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.primary,
-    tint: Color = MaterialTheme.colorScheme.onPrimary,
-    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
+    color: Color = MaterialTheme.colorScheme.surface,
+    tint: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
     colorAlpha: Float = 0.75f,
     tintAlpha: Float = 0.20f,
     content: @Composable () -> Unit
