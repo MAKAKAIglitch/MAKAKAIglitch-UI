@@ -138,7 +138,8 @@ private val destinations = listOf(
     ShowcaseDestination("Компоненты", MakakaiIcons.Widgets),
     ShowcaseDestination("Иконки", MakakaiIcons.IconCatalog),
     ShowcaseDestination("Темы", MakakaiIcons.Palette),
-    ShowcaseDestination("Анимации", MakakaiIcons.AutoAwesome)
+    ShowcaseDestination("Анимации", MakakaiIcons.AutoAwesome),
+    ShowcaseDestination("Графики", MakakaiIcons.Motion)
 )
 
 private val navigationItems = destinations.map { MakakaiNavigationItem(it.title, it.icon) }
@@ -281,7 +282,8 @@ private fun ShowcaseApp() {
                             preferences.edit().putBoolean("dynamic_color", it).apply()
                         }
                     )
-                    else -> MotionPage(enabled = motionEnabled, sharedTransitionScope = sharedTransitionScope, animatedVisibilityScope = this)
+                    4 -> MotionPage(enabled = motionEnabled, sharedTransitionScope = sharedTransitionScope, animatedVisibilityScope = this)
+                    else -> ChartsPage(animationsEnabled = motionEnabled)
                 }
             }
         }
@@ -312,7 +314,8 @@ private fun HomePage(
         Triple("Компоненты", "Кнопки, карточки и поля", MakakaiIcons.Widgets),
         Triple("Темы", "Цвета и оформление", MakakaiIcons.Palette),
         Triple("Иконки", "Каталог значков", MakakaiIcons.AutoAwesome),
-        Triple("Анимации", "Движение и переходы", MakakaiIcons.Star)
+        Triple("Анимации", "Движение и переходы", MakakaiIcons.Star),
+        Triple("Графики", "Плавные линии и диаграммы", MakakaiIcons.Motion)
     )
     val filteredCategories = categories.filter {
         it.first.contains(query, ignoreCase = true) ||
