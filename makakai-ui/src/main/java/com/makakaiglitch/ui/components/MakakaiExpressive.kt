@@ -209,13 +209,12 @@ fun MakakaiExpressiveNavigationBar(
     animationsEnabled: Boolean = true
 ) {
     val haptic = rememberMakakaiHapticFeedback()
-    val accentColor = MaterialTheme.colorScheme.primary
-    val foregroundColor = MaterialTheme.colorScheme.onPrimary
+    val foregroundColor = MaterialTheme.colorScheme.onSurface
+    val selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer
+    val selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer
 
     MakakaiAcrylicSurface(
         modifier = modifier,
-        color = accentColor,
-        tint = foregroundColor,
         contentColor = foregroundColor
     ) {
         NavigationBar(
@@ -246,11 +245,11 @@ fun MakakaiExpressiveNavigationBar(
                     },
                     label = { Text(item.label) },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = foregroundColor,
+                        selectedIconColor = selectedIconColor,
                         selectedTextColor = foregroundColor,
-                        unselectedIconColor = foregroundColor.copy(alpha = 0.76f),
-                        unselectedTextColor = foregroundColor.copy(alpha = 0.76f),
-                        indicatorColor = foregroundColor.copy(alpha = 0.16f)
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        indicatorColor = selectedIndicatorColor
                     )
                 )
             }
