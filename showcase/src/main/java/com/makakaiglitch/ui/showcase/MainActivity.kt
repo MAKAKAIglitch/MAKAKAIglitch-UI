@@ -461,7 +461,7 @@ private fun HomePage(onOpenPage: (Int) -> Unit, animationsEnabled: Boolean) {
                 }
             }
             item {
-                MakakaiCard {
+                MakakaiCard(animationsEnabled = animationsEnabled) {
                     Text("Интерактивная демонстрация", style = MaterialTheme.typography.titleMedium)
                     Text(
                         "Нажатий: $tapCount",
@@ -470,7 +470,8 @@ private fun HomePage(onOpenPage: (Int) -> Unit, animationsEnabled: Boolean) {
                     Spacer(Modifier.height(8.dp))
                     MakakaiButton(
                         text = "Проверить отклик",
-                        onClick = { tapCount++ }
+                        onClick = { tapCount++ },
+                        animationsEnabled = animationsEnabled
                     )
                 }
             }
@@ -536,7 +537,7 @@ private fun ComponentsPage(animationsEnabled: Boolean) {
                     description = "Переключатель с реальным состоянием",
                     checked = enabled,
                     onCheckedChange = { enabled = it },
-                    animationsEnabled = true
+                    animationsEnabled = animationsEnabled
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = checked, onCheckedChange = { checked = it })
@@ -560,7 +561,7 @@ private fun ComponentsPage(animationsEnabled: Boolean) {
             }
         }
         item {
-            MakakaiCard {
+            MakakaiCard(animationsEnabled = animationsEnabled) {
                 MakakaiSliderRow(
                     title = "Значение",
                     value = sliderValue,
@@ -769,7 +770,7 @@ private fun ThemesPage(
                 Text("Предпросмотр", style = MaterialTheme.typography.titleMedium)
                 Text("Так будут выглядеть компоненты с текущими настройками.")
                 Spacer(Modifier.height(10.dp))
-                MakakaiButton("Основное действие", onClick = {})
+                MakakaiButton("Основное действие", onClick = {}, animationsEnabled = motionEnabled)
                 Spacer(Modifier.height(8.dp))
                 androidx.compose.material3.OutlinedButton(onClick = {}) { Text("Вторичное действие") }
             }
@@ -811,7 +812,7 @@ private fun MotionPage(enabled: Boolean) {
     ) {
         item { MakakaiSectionTitle("Анимации", subtitle = "Небольшие переходы, которые объясняют изменение состояния") }
         item {
-            MakakaiCard {
+            MakakaiCard(animationsEnabled = enabled) {
                 Text("Масштабирование", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(20.dp))
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -899,7 +900,8 @@ private fun MotionPage(enabled: Boolean) {
                 )
                 MakakaiButton(
                     text = "Закрыть",
-                    onClick = { sheetVisible = false }
+                    onClick = { sheetVisible = false },
+                    animationsEnabled = enabled
                 )
             }
         }
