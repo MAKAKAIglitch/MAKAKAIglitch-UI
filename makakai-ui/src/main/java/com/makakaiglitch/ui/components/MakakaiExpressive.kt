@@ -196,6 +196,7 @@ data class MakakaiNavigationItem(
 
 /**
  * Material 3 navigation bar with a spring response on the active icon.
+ * Its 75%-opaque surface gives the bar a restrained matte-acrylic appearance.
  * Selection and navigation state remain owned by the host application.
  */
 @Composable
@@ -207,7 +208,11 @@ fun MakakaiExpressiveNavigationBar(
     animationsEnabled: Boolean = true
 ) {
     val haptic = rememberMakakaiHapticFeedback()
-    NavigationBar(modifier = modifier) {
+    NavigationBar(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f),
+        tonalElevation = 0.dp
+    ) {
         items.forEachIndexed { index, item ->
             val selected = selectedIndex == index
             val iconScale = animateFloatAsState(
