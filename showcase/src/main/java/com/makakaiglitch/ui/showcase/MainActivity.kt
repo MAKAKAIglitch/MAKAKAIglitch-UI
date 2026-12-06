@@ -243,8 +243,8 @@ private fun ShowcaseApp() {
             ) { page ->
                 when (page) {
                     0 -> HomePage(onOpenPage = navigateToPage, animationsEnabled = motionEnabled)
-                    1 -> ComponentsPage()
-                    2 -> IconsPage()
+                    1 -> ComponentsPage(motionEnabled)
+                    2 -> IconsPage(motionEnabled)
                     3 -> ThemesPage(
                         darkTheme = darkTheme,
                         onDarkThemeChange = {
@@ -479,7 +479,7 @@ private fun HomePage(onOpenPage: (Int) -> Unit, animationsEnabled: Boolean) {
 }
 
 @Composable
-private fun ComponentsPage() {
+private fun ComponentsPage(animationsEnabled: Boolean) {
     var enabled by rememberSaveable { mutableStateOf(true) }
     var checked by rememberSaveable { mutableStateOf(true) }
     var sliderValue by rememberSaveable { mutableFloatStateOf(42f) }
@@ -495,34 +495,35 @@ private fun ComponentsPage() {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Expressive surfaces", style = MaterialTheme.typography.titleMedium)
-                MakakaiExpressiveCard(variant = MakakaiCardVariant.Filled) {
+                MakakaiExpressiveCard(variant = MakakaiCardVariant.Filled, animationsEnabled = animationsEnabled) {
                     Text("Filled", style = MaterialTheme.typography.titleMedium)
                     Text("Спокойная базовая поверхность")
                 }
-                MakakaiExpressiveCard(variant = MakakaiCardVariant.Tonal) {
+                MakakaiExpressiveCard(variant = MakakaiCardVariant.Tonal, animationsEnabled = animationsEnabled) {
                     Text("Tonal", style = MaterialTheme.typography.titleMedium)
                     Text("Мягкий цветовой акцент")
                 }
-                MakakaiExpressiveCard(variant = MakakaiCardVariant.Elevated) {
+                MakakaiExpressiveCard(variant = MakakaiCardVariant.Elevated, animationsEnabled = animationsEnabled) {
                     Text("Elevated", style = MaterialTheme.typography.titleMedium)
                     Text("Лёгкое визуальное отделение")
                 }
-                MakakaiExpressiveCard(variant = MakakaiCardVariant.Outlined) {
+                MakakaiExpressiveCard(variant = MakakaiCardVariant.Outlined, animationsEnabled = animationsEnabled) {
                     Text("Outlined", style = MaterialTheme.typography.titleMedium)
                     Text("Тонкая контурная поверхность")
                 }
                 MakakaiExpressiveButton(
                     text = "Проверить spring-нажатие · $clicks",
                     onClick = { clicks++ },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    animationsEnabled = animationsEnabled
                 )
             }
         }
         item {
-            MakakaiCard {
+            MakakaiCard(animationsEnabled = animationsEnabled) {
                 Text("Кнопки", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(10.dp))
-                MakakaiButton(text = "Основная кнопка · $clicks", onClick = { clicks++ })
+                MakakaiButton(text = "Основная кнопка · $clicks", onClick = { clicks++ }, animationsEnabled = animationsEnabled)
                 Spacer(Modifier.height(8.dp))
                 Button(onClick = { clicks = 0 }) { Text("Сбросить счётчик") }
             }
@@ -564,7 +565,8 @@ private fun ComponentsPage() {
                     title = "Значение",
                     value = sliderValue,
                     onValueChange = { sliderValue = it },
-                    valueRange = 0f..100f
+                    valueRange = 0f..100f,
+                    animationsEnabled = animationsEnabled
                 )
             }
         }
@@ -572,7 +574,7 @@ private fun ComponentsPage() {
 }
 
 @Composable
-private fun IconsPage() {
+private fun IconsPage(animationsEnabled: Boolean) {
     var query by rememberSaveable { mutableStateOf("") }
     val icons = listOf(
         "Add" to MakakaiIcons.Add,
@@ -624,11 +626,11 @@ private fun IconsPage() {
         items(items = filteredIcons, key = { it.first }) { (name, icon) ->
             AnimatedVisibility(
                 visible = true,
-                enter = fadeIn(spring()) + slideInVertically(
+                enter = if (animationsEnabled) fadeIn(spring()) + slideInVertically(
                     initialOffsetY = { it / 8 },
                     animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)
-                ),
-                exit = fadeOut(tween(100))
+                ) else EnterTransition.None,
+                exit = if (animationsEnabled) fadeOut(tween(100)) else ExitTransition.None
             ) {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                     Row(
@@ -835,7 +837,8 @@ private fun MotionPage(enabled: Boolean) {
                 Spacer(Modifier.height(18.dp))
                 MakakaiButton(
                     text = if (expanded) "Уменьшить" else "Увеличить",
-                    onClick = { expanded = !expanded }
+                    onClick = { expanded = !expanded },
+                    animationsEnabled = enabled
                 )
                 MakakaiAnimatedVisibility(visible = expanded, animationsEnabled = enabled) {
                     Text(
