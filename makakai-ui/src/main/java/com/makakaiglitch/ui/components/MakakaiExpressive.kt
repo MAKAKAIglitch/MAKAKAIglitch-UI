@@ -59,6 +59,17 @@ fun MakakaiExpressiveCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val haptic = rememberMakakaiHapticFeedback()
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale = animateFloatAsState(
+        targetValue = if (animationsEnabled && pressed) 0.985f else 1f,
+        animationSpec = if (animationsEnabled) {
+            spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium)
+        } else {
+            snap()
+        },
+        label = "makakai-card-press"
+    )
     val shape = MaterialTheme.shapes.extraLarge
     val containerColor = when (variant) {
         MakakaiCardVariant.Filled -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -81,7 +92,13 @@ fun MakakaiExpressiveCard(
     if (onClick != null) {
         Card(
             onClick = { haptic(); onClick() },
-            modifier = modifier.animateContentSize(MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial())),
+            interactionSource = interactionSource,
+            modifier = modifier
+                .graphicsLayer {
+                    scaleX = pressScale.value
+                    scaleY = pressScale.value
+                }
+                .animateContentSize(MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial())),
             shape = shape,
             colors = colors,
             border = border,
