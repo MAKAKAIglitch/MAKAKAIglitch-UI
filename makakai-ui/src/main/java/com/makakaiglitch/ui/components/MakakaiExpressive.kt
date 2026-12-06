@@ -122,6 +122,7 @@ fun MakakaiExpressiveCard(
                 modifier = Modifier.fillMaxWidth().padding(contentPadding),
                 content = content
             )
+            }
         }
     }
 }
@@ -197,7 +198,7 @@ data class MakakaiNavigationItem(
 
 /**
  * Material 3 navigation bar with a spring response on the active icon.
- * The accent-tinted 75%-opaque surface provides a matte acrylic appearance.
+ * The accent color and translucent tint are drawn as separate acrylic layers.
  * Selection and navigation state remain owned by the host application.
  */
 @Composable
@@ -211,13 +212,18 @@ fun MakakaiExpressiveNavigationBar(
     val haptic = rememberMakakaiHapticFeedback()
     val accentColor = MaterialTheme.colorScheme.primary
     val foregroundColor = MaterialTheme.colorScheme.onPrimary
-    NavigationBar(
+    MakakaiAcrylicSurface(
         modifier = modifier,
-        containerColor = accentColor.copy(alpha = 0.75f),
-        contentColor = foregroundColor,
-        tonalElevation = 0.dp
+        color = accentColor,
+        tint = foregroundColor,
+        contentColor = foregroundColor
     ) {
-        items.forEachIndexed { index, item ->
+        NavigationBar(
+            containerColor = Color.Transparent,
+            contentColor = foregroundColor,
+            tonalElevation = 0.dp
+        ) {
+            items.forEachIndexed { index, item ->
             val selected = selectedIndex == index
             val iconScale = animateFloatAsState(
                 targetValue = if (animationsEnabled && selected) 1.12f else 1f,
