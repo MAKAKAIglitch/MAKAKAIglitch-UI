@@ -147,3 +147,33 @@ MakakaiAcrylicSurface(
 ```
 
 This is a lightweight layered-transparency treatment. It does not capture or blur the pixels behind the surface; a true backdrop blur is a separate rendering feature.
+
+
+## Animated charts
+
+The library includes native Jetpack Compose chart primitives. They do not add a third-party chart dependency:
+
+- `MakakaiLineChart` — smooth cubic line, gradient area, grid and point selection.
+- `MakakaiBarChart` — rounded bars with a staggered entrance.
+- `MakakaiDonutChart` — animated ring segments with per-entry colors.
+
+Example:
+
+```kotlin
+val points = listOf(
+    MakakaiChartPoint("Mon", 18f),
+    MakakaiChartPoint("Tue", 27f),
+    MakakaiChartPoint("Wed", 23f)
+)
+
+MakakaiLineChart(
+    points = points,
+    modifier = Modifier.fillMaxWidth().height(180.dp),
+    animationsEnabled = motionEnabled,
+    onPointSelected = { index, point ->
+        // Update the screen's selected-point state.
+    }
+)
+```
+
+Bar and donut charts use `MakakaiChartEntry(label, value, color)`. Data and selection state stay owned by the application. The Showcase includes a Charts page with interactive line selection and a sample-data refresh action.
