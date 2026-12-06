@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateColorAsState
@@ -70,7 +71,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -444,7 +444,8 @@ private fun HomePage(onOpenPage: (Int) -> Unit, animationsEnabled: Boolean) {
                         title = "Motion playground",
                         description = "Пружины, масштабирование и появление контента",
                         icon = MakakaiIcons.AutoAwesome,
-                        onClick = { onOpenPage(4) }
+                        onClick = { onOpenPage(4) },
+                        animationsEnabled = animationsEnabled
                     )
                     androidx.compose.material3.HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -532,7 +533,8 @@ private fun ComponentsPage() {
                     title = "Демонстрационный режим",
                     description = "Переключатель с реальным состоянием",
                     checked = enabled,
-                    onCheckedChange = { enabled = it }
+                    onCheckedChange = { enabled = it },
+                    animationsEnabled = true
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = checked, onCheckedChange = { checked = it })
@@ -618,9 +620,17 @@ private fun IconsPage() {
                 singleLine = true
             )
         }
-        items(filteredIcons) { (name, icon) ->
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-                Row(
+        items(items = filteredIcons, key = { it.first }) { (name, icon) ->
+            AnimatedVisibility(
+                visible = true,
+                enter = fadeIn(spring()) + slideInVertically(
+                    initialOffsetY = { it / 8 },
+                    animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow)
+                ),
+                exit = fadeOut(tween(100))
+            ) {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -639,6 +649,7 @@ private fun IconsPage() {
                     Text(name, style = MaterialTheme.typography.titleSmall)
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick = { query = name }, content = { Text("Выбрать") })
+                    }
                 }
             }
         }
@@ -720,18 +731,16 @@ private fun ThemesPage(
         item {
             MakakaiCard {
                 Text("Форма компонентов", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "Общий радиус скругления: ${animatedCornerRadius.toInt()} dp",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Slider(
-                    value = animatedCornerRadius,
+                MakakaiSliderRow(
+                    title = "Общий радиус скругления",
+                    value = cornerRadius,
                     onValueChange = onCornerRadiusChange,
-                    valueRange = 4f..32f
+                    valueRange = 4f..32f,
+                    animationsEnabled = motionEnabled
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MakakaiButton("Сдержанный", onClick = { onCornerRadiusChange(10f) })
-                    MakakaiButton("Мягкий", onClick = { onCornerRadiusChange(24f) })
+                    MakakaiButton("Сдержанный", onClick = { onCornerRadiusChange(10f) }, animationsEnabled = motionEnabled)
+                    MakakaiButton("Мягкий", onClick = { onCornerRadiusChange(24f) }, animationsEnabled = motionEnabled)
                 }
             }
         }
@@ -742,19 +751,22 @@ private fun ThemesPage(
                     title = "Тёмная тема",
                     description = "Переключает всю демонстрацию",
                     checked = darkTheme,
-                    onCheckedChange = onDarkThemeChange
+                    onCheckedChange = onDarkThemeChange,
+                    animationsEnabled = motionEnabled
                 )
                 MakakaiSwitchRow(
                     title = "Анимации",
                     description = "Включает демонстрационные переходы",
                     checked = motionEnabled,
-                    onCheckedChange = onMotionChange
+                    onCheckedChange = onMotionChange,
+                    animationsEnabled = motionEnabled
                 )
                 MakakaiSwitchRow(
                     title = "Динамические цвета",
                     description = "Использует палитру Android 12+",
                     checked = dynamicColor,
-                    onCheckedChange = onDynamicColorChange
+                    onCheckedChange = onDynamicColorChange,
+                    animationsEnabled = motionEnabled
                 )
             }
         }
