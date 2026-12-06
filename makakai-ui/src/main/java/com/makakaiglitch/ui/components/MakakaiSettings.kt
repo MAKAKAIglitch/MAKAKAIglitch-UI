@@ -85,8 +85,8 @@ fun MakakaiSettingsSearchBar(
         trailingIcon = {
             AnimatedVisibility(
                 visible = query.isNotEmpty(),
-                enter = fadeIn(spring()) + scaleIn(spring()),
-                exit = fadeOut(spring()) + scaleOut(spring())
+                enter = if (animationsEnabled) fadeIn(spring()) + scaleIn(spring()) else EnterTransition.None,
+                exit = if (animationsEnabled) fadeOut(spring()) + scaleOut(spring()) else ExitTransition.None
             ) {
                 IconButton(onClick = { onQueryChange("") }) {
                     Icon(Icons.Filled.Clear, contentDescription = "Очистить поиск")
@@ -114,14 +114,19 @@ fun MakakaiSettingsCategoryTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    iconTint: Color = MaterialTheme.colorScheme.primary
+    iconTint: Color = MaterialTheme.colorScheme.primary,
+    animationsEnabled: Boolean = true
 ) {
     val haptic = rememberMakakaiHapticFeedback()
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
         targetValue = if (pressed) 0.975f else 1f,
-        animationSpec = spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium),
+        animationSpec = if (animationsEnabled) {
+            spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMedium)
+        } else {
+            snap()
+        },
         label = "settings-category-press"
     )
     Card(
@@ -129,7 +134,7 @@ fun MakakaiSettingsCategoryTile(
         interactionSource = interactionSource,
         modifier = modifier
             .scale(pressScale)
-            .animateContentSize(MakakaiMotion.spatial())
+            .animateContentSize(MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial()))
             .defaultMinSize(minHeight = 132.dp),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = containerColor)
@@ -173,14 +178,19 @@ fun MakakaiSettingsRow(
     onCheckedChange: ((Boolean) -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    animationsEnabled: Boolean = true
 ) {
     val haptic = rememberMakakaiHapticFeedback()
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
         targetValue = if (pressed && enabled) 0.985f else 1f,
-        animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium),
+        animationSpec = if (animationsEnabled) {
+            spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium)
+        } else {
+            snap()
+        },
         label = "settings-row-press"
     )
     val clickableModifier = if (onClick != null && checked == null) {
@@ -198,7 +208,7 @@ fun MakakaiSettingsRow(
     Row(
         modifier = modifier
             .scale(if (onClick != null && checked == null) pressScale else 1f)
-            .animateContentSize(MakakaiMotion.spatial())
+            .animateContentSize(MakakaiMotion.spec(animationsEnabled, MakakaiMotion.spatial()))
             .fillMaxWidth()
             .then(clickableModifier)
             .padding(horizontal = 16.dp, vertical = 13.dp),
