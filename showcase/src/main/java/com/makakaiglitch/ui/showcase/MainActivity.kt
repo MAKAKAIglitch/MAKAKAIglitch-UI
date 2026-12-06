@@ -195,7 +195,7 @@ private fun ShowcaseApp() {
 
     MakakaiTheme(
         darkTheme = darkTheme,
-        primaryColor = animatedAccentColor,
+        primaryColor = if (dynamicColor) null else animatedAccentColor,
         cornerRadius = animatedCornerRadius.dp,
         dynamicColor = dynamicColor
     ) {
@@ -777,7 +777,7 @@ private fun ThemesPage(
             MakakaiCard(animationsEnabled = motionEnabled) {
                 Text("Цвет акцента", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Выбери фирменный цвет для кнопок и активных элементов.",
+                    "Выбери фирменный цвет для кнопок и активных элементов. При включённых динамических цветах используется палитра Android.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
