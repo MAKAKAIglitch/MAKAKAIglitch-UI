@@ -126,19 +126,20 @@ MakakaiTheme(
 }
 ```
 
-Set `dynamicColor = false` when an app needs a fixed brand palette. A supplied `primaryColor` still overrides the primary accent while the remaining scheme follows the selected palette.
+Set `dynamicColor = false` when an app needs a fixed brand palette. A supplied `primaryColor` overrides only the primary accent; when using Android dynamic colors, omit that override to preserve the complete system-derived accent palette.
 
 
 ## Layered acrylic surfaces
 
-`MakakaiAcrylicSurface` draws a translucent theme-color layer and a second tint layer. Its defaults use 75% accent color and a 20% `onPrimary` tint. The collapsible top bar and expressive bottom navigation use this treatment automatically.
+`MakakaiAcrylicSurface` uses Material 3 surface roles rather than the primary accent: a translucent `surface` base, a subtle `surfaceContainerHigh` tint, and `onSurface` content. The collapsible top bar and expressive bottom navigation use this treatment automatically, so their backgrounds follow the active light, dark, or Android dynamic palette instead of becoming accent-colored bars.
 
 For a custom surface:
 
 ```kotlin
 MakakaiAcrylicSurface(
-    color = MaterialTheme.colorScheme.primary,
-    tint = MaterialTheme.colorScheme.onPrimary,
+    color = MaterialTheme.colorScheme.surface,
+    tint = MaterialTheme.colorScheme.surfaceContainerHigh,
+    contentColor = MaterialTheme.colorScheme.onSurface,
     colorAlpha = 0.75f,
     tintAlpha = 0.20f
 ) {
